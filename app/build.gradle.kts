@@ -120,6 +120,10 @@ dependencies {
     // 新增 Timber
     implementation(libs.timber)
 
+    // 新增 WorkManager
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.hilt.work)
+
     // 对注解处理器 classpath 的强制：把 javapoet 放到 kapt（或 ksp）处理器类路径
     kapt("com.squareup:javapoet:1.13.0")
     ksp("com.squareup:javapoet:1.13.0")
