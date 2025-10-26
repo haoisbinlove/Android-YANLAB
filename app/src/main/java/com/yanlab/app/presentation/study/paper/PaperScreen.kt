@@ -1,7 +1,6 @@
 package com.yanlab.app.presentation.study.paper
 
 import android.annotation.SuppressLint
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -49,6 +48,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,13 +56,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.yanlab.app.presentation.study.paper.model.PaperResource
-import com.yanlab.app.presentation.study.paper.model.ResourceType
+import com.yanlab.app.domain.study.model.PaperResource
+import com.yanlab.app.domain.study.model.ResourceType
+import com.yanlab.app.presentation.common.rememberWindowSizeClass
+import com.yanlab.app.presentation.common.isTablet
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -72,14 +73,10 @@ fun PaperScreen(
     viewModel: PaperViewModel = hiltViewModel(),
     onBack: () -> Unit
 ) {
-    val uiState = viewModel.uiState
+    val uiState by viewModel.uiState.collectAsState()
+    val windowSizeClass = rememberWindowSizeClass()
 
-    // 根据屏幕配置选择合适的布局
-    // （这里用一个简化的方式判断，实际项目可以创建更完善的工具类）
-    val configuration = LocalContext.current.resources.configuration
-    val isTablet = configuration.screenWidthDp > 600
-
-    if (isTablet) {
+    if (windowSizeClass.isTablet) {
         TabletPaperLayout(
             uiState = uiState,
             onBack = onBack,
@@ -100,9 +97,6 @@ fun PaperScreen(
     }
 }
 
-/**
- * 手机端布局 - 抽屉导航
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PhonePaperLayout(
@@ -126,7 +120,6 @@ private fun PhonePaperLayout(
                     expandedGroups = uiState.expandedGroups,
                     onSelectResource = {
                         onSelectResource(it)
-                        // 在手机端，选择后自动关闭抽屉
                         scope.launch { drawerState.close() }
                     },
                     onToggleGroup = onToggleGroup
@@ -139,7 +132,6 @@ private fun PhonePaperLayout(
                 TopAppBar(
                     title = { Text(uiState.selectedResource?.title ?: "论文") },
                     navigationIcon = {
-                        // 汉堡菜单，点击打开抽屉
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = "打开导航")
                         }
@@ -161,9 +153,6 @@ private fun PhonePaperLayout(
     }
 }
 
-/**
- * 平板端布局 - Row 左右分屏（3:7）
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TabletPaperLayout(
@@ -191,7 +180,6 @@ private fun TabletPaperLayout(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            // 左侧导航区域（30%）
             Surface(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -207,7 +195,6 @@ private fun TabletPaperLayout(
                 )
             }
 
-            // 右侧 WebView 区域（70%）
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -226,11 +213,6 @@ private fun TabletPaperLayout(
     }
 }
 
-/**
- * 论文资源导航列表
- *
- * 支持折叠/展开的树形结构
- */
 @Composable
 private fun PaperNavigationList(
     resources: List<PaperResource>,
@@ -251,14 +233,13 @@ private fun PaperNavigationList(
             )
         }
 
-        // 构建树形结构
         val rootResources = resources.filter { it.parentId == null }
 
         items(rootResources) { resource ->
             PaperNavigationItem(
                 resource = resource,
                 allResources = resources,
-                selectedResource = selectedResource,
+                selectedResourceId = selectedResource?.id,
                 expandedGroups = expandedGroups,
                 onSelectResource = onSelectResource,
                 onToggleGroup = onToggleGroup,
@@ -268,14 +249,11 @@ private fun PaperNavigationList(
     }
 }
 
-/**
- * 单个导航项（支持递归渲染子项）
- */
 @Composable
 private fun PaperNavigationItem(
     resource: PaperResource,
     allResources: List<PaperResource>,
-    selectedResource: PaperResource?,
+    selectedResourceId: String?,
     expandedGroups: Set<String>,
     onSelectResource: (PaperResource) -> Unit,
     onToggleGroup: (String) -> Unit,
@@ -283,18 +261,11 @@ private fun PaperNavigationItem(
 ) {
     val childResources = allResources.filter { it.parentId == resource.id }
     val hasChildren = childResources.isNotEmpty()
-
-    // 从传入的参数中计算当前项的状态
-    val isSelected = resource.id == selectedResource?.id
+    val isSelected = resource.id == selectedResourceId
     val isExpanded = resource.id in expandedGroups
 
-    // 主项
     Surface(
-        color = if (isSelected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            Color.Transparent // 使用透明背景，依赖父 Surface 的颜色
-        },
+        color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -314,7 +285,6 @@ private fun PaperNavigationItem(
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 图标
             if (resource.type == ResourceType.GROUP) {
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.ExpandMore else Icons.Default.ChevronRight,
@@ -332,7 +302,6 @@ private fun PaperNavigationItem(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // 标题
             Text(
                 text = resource.title,
                 style = if (resource.type == ResourceType.GROUP) {
@@ -345,15 +314,13 @@ private fun PaperNavigationItem(
         }
     }
 
-    // 子项（递归）
     AnimatedVisibility(visible = isExpanded && hasChildren) {
         Column {
             childResources.forEach { childResource ->
-                // 递归调用，并正确传递状态
                 PaperNavigationItem(
                     resource = childResource,
                     allResources = allResources,
-                    selectedResource = selectedResource,
+                    selectedResourceId = selectedResourceId,
                     expandedGroups = expandedGroups,
                     onSelectResource = onSelectResource,
                     onToggleGroup = onToggleGroup,
@@ -364,12 +331,6 @@ private fun PaperNavigationItem(
     }
 }
 
-
-/**
- * WebView 内容区域
- *
- * 使用 DisposableEffect 防止内存泄漏
- */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun PaperWebViewContent(
@@ -382,7 +343,6 @@ private fun PaperWebViewContent(
 ) {
     val context = LocalContext.current
 
-    // 创建 WebView 实例（只创建一次）
     val webView = remember {
         WebView(context).apply {
             settings.apply {
@@ -397,7 +357,6 @@ private fun PaperWebViewContent(
         }
     }
 
-    // 配置 WebViewClient
     LaunchedEffect(webView) {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
@@ -426,7 +385,6 @@ private fun PaperWebViewContent(
         }
     }
 
-    // 加载 URL
     LaunchedEffect(selectedResource?.url) {
         selectedResource?.url?.let { url ->
             if (url.isNotBlank() && selectedResource.type == ResourceType.LINK) {
@@ -435,11 +393,9 @@ private fun PaperWebViewContent(
         }
     }
 
-    // 处理返回栈
     var canGoBack by remember { mutableStateOf(false) }
 
     LaunchedEffect(webView) {
-        // 监听 WebView 返回栈状态（简化实现，实际应该监听 URL 变化）
         canGoBack = webView.canGoBack()
     }
 
@@ -449,7 +405,6 @@ private fun PaperWebViewContent(
         }
     }
 
-    // DisposableEffect 防止内存泄漏
     DisposableEffect(webView) {
         onDispose {
             Timber.d("WebView disposing")
@@ -464,7 +419,6 @@ private fun PaperWebViewContent(
     Box(modifier = Modifier.fillMaxSize()) {
         when {
             selectedResource == null -> {
-                // 未选中任何资源
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -488,7 +442,6 @@ private fun PaperWebViewContent(
             }
 
             error != null -> {
-                // 加载错误
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -516,16 +469,14 @@ private fun PaperWebViewContent(
             }
 
             else -> {
-                // 显示 WebView
                 AndroidView(
                     factory = { webView },
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // 加载进度条
                 if (isLoading && progress < 100) {
                     LinearProgressIndicator(
-                        progress = progress / 100f, // 修正：直接传递 Float
+                        progress = progress / 100f,
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.TopCenter)
