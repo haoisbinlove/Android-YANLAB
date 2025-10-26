@@ -21,6 +21,12 @@ enum class ResourceType {
     LINK,
     
     /** 分组类型 - 可折叠展开的目录组 */
-    GROUP
+    GROUP;
+    
+    /**
+     * 是否为叶子节点（可点击的链接）
+     */
+    val isLeaf: Boolean
+        get() = this == LINK
 }
 

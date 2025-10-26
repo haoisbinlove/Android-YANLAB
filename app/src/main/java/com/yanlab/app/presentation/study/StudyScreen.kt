@@ -3,18 +3,18 @@ package com.yanlab.app.presentation.study
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.yanlab.app.presentation.study.paper.PaperScreen
 
 /**
  * 学习板块根页面
  * 
  * Phase 1 验收页面：显示从 Mock 数据加载的学习板块内容
+ * Phase 2: 添加子模块导航（论文我超爱）
  */
 @Composable
 fun StudyScreen(
@@ -22,16 +22,47 @@ fun StudyScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     
-    StudyContent(
-        uiState = uiState,
-        onRefresh = viewModel::refresh
-    )
+    // 导航状态管理
+    var currentModule by remember { mutableStateOf<StudyModule?>(null) }
+    
+    when (currentModule) {
+        StudyModule.PAPER -> {
+            PaperScreen(
+                onBack = { currentModule = null }
+            )
+        }
+        StudyModule.LEARNING -> {
+            // TODO: Phase 3 - 技术猛猛学
+            Text("技术猛猛学 - 开发中")
+        }
+        StudyModule.EXAM -> {
+            // TODO: Phase 4 - 考公考公！
+            Text("考公考公！ - 开发中")
+        }
+        null -> {
+            StudyContent(
+                uiState = uiState,
+                onRefresh = viewModel::refresh,
+                onNavigateToModule = { module -> currentModule = module }
+            )
+        }
+    }
+}
+
+/**
+ * 学习板块子模块枚举
+ */
+enum class StudyModule {
+    PAPER,      // 论文我超爱
+    LEARNING,   // 技术猛猛学
+    EXAM        // 考公考公！
 }
 
 @Composable
 private fun StudyContent(
     uiState: StudyUiState,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onNavigateToModule: (StudyModule) -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         when {
@@ -85,7 +116,8 @@ private fun StudyContent(
                         ModuleSection(
                             title = "论文我超爱",
                             count = uiState.paperResources.size,
-                            icon = "📄"
+                            icon = "📄",
+                            onClick = { onNavigateToModule(StudyModule.PAPER) }
                         )
                     }
                     
@@ -94,7 +126,8 @@ private fun StudyContent(
                         ModuleSection(
                             title = "技术猛猛学",
                             count = uiState.learningItems.size,
-                            icon = "💡"
+                            icon = "💡",
+                            onClick = { onNavigateToModule(StudyModule.LEARNING) }
                         )
                     }
                     
@@ -103,7 +136,8 @@ private fun StudyContent(
                         ModuleSection(
                             title = "考公考公！",
                             count = uiState.questionBanks.size,
-                            icon = "📝"
+                            icon = "📝",
+                            onClick = { onNavigateToModule(StudyModule.EXAM) }
                         )
                     }
                     
@@ -196,9 +230,15 @@ private fun StatItem(label: String, value: String) {
 }
 
 @Composable
-private fun ModuleSection(title: String, count: Int, icon: String) {
+private fun ModuleSection(
+    title: String, 
+    count: Int, 
+    icon: String,
+    onClick: () -> Unit = {}
+) {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick
     ) {
         Row(
             modifier = Modifier
