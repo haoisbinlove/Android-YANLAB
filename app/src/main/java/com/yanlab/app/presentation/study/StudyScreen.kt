@@ -9,12 +9,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.yanlab.app.presentation.study.paper.PaperScreen
+import com.yanlab.app.presentation.study.learning.LearningScreen
 
 /**
  * 学习板块根页面
  * 
  * Phase 1 验收页面：显示从 Mock 数据加载的学习板块内容
  * Phase 2: 添加子模块导航（论文我超爱）
+ * Phase 3: 添加子模块导航（技术猛猛学）
  */
 @Composable
 fun StudyScreen(
@@ -32,8 +34,9 @@ fun StudyScreen(
             )
         }
         StudyModule.LEARNING -> {
-            // TODO: Phase 3 - 技术猛猛学
-            Text("技术猛猛学 - 开发中")
+            LearningScreen(
+                onBack = { currentModule = null }
+            )
         }
         StudyModule.EXAM -> {
             // TODO: Phase 4 - 考公考公！
