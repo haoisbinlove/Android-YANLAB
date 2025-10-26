@@ -261,7 +261,27 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version = "2.0.21-1.0.16" }
 ```
 
-#### 1.1.2 更新 app/build.gradle.kts
+#### 1.1.2 更新项目构建文件
+
+**重要说明**：Android 项目有两个 build.gradle.kts 文件：
+- **根目录 `build.gradle.kts`**：项目级配置，声明插件版本
+- **`app/build.gradle.kts`**：应用模块配置，应用插件和添加依赖
+
+##### 1.1.2.1 更新根目录 `build.gradle.kts`
+```kotlin
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    // 新增插件声明
+    alias(libs.plugins.hilt) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.ksp) apply false
+}
+```
+
+##### 1.1.2.2 更新 `app/build.gradle.kts`
 ```kotlin
 plugins {
     alias(libs.plugins.android.application)
@@ -376,12 +396,19 @@ dependencies {
 
 **执行步骤**:
 ```bash
-# 1. 更新配置文件
+# 1. 依次更新以下文件（按顺序）：
+#    a. gradle/libs.versions.toml        - 添加版本号
+#    b. build.gradle.kts (根目录)        - 声明插件
+#    c. app/build.gradle.kts             - 应用插件和依赖
+
 # 2. 同步Gradle
 ./gradlew build
 
 # 3. 验证依赖是否正确引入
 ./gradlew dependencies
+
+# 4. 如果遇到插件找不到的错误，检查根目录 build.gradle.kts
+#    确保插件已声明且使用 "apply false"
 ```
 
 **验收标准**:
@@ -2025,26 +2052,27 @@ class MainActivity : ComponentActivity() {
 
 ## 阶段五：学习板块 (5-7天)
 
-详细实现计划见独立文档（由于篇幅限制，这里列出主要任务）
+> ✅ 详细落地方案请参见 `学习板块plan.md`（v1.3，2025-10-26，路径：项目根目录），下方保留核心摘要与与其他阶段的衔接提示。
+> 
+> **v1.3 重点更新**：增加 Clean Architecture 分层说明、路由规划、Entity 命名规范、环形进度条、响应式布局、打卡提醒、Hilt 优化、WebView 防泄漏等最佳实践。
 
-### 主要任务
-1. **课程列表页面** (2天)
-   - 课程卡片组件
-   - 分类筛选
-   - 搜索功能
-   - 上拉加载更多
+### 子模块拆解
+- **论文我超爱**：折叠导航 + WebView 浏览；离线加载、错误态、返回栈管理。
+- **技术猛猛学**：课程/练习卡片、分类筛选、收藏与进度存储（Room）。
+- **考公考公！**：题库切换、刷题入口占位、题库统计数据持久化。
 
-2. **课程详情页面** (2天)
-   - 课程信息展示
-   - 章节列表
-   - 开始学习按钮
-   - 收藏/下载功能
+### 重点任务（详见 `学习板块plan.md` 中的 WBS 表）
+1. 统一数据模型与 Repository，导入初始 JSON 数据。
+2. 各子模块 UI 与 ViewModel 实现，保持状态驱动。
+3. Room 数据表与 DAO（学习计划、题库、统计）。
+4. 在 `StudyScreen` 中整合 Tab / 内嵌导航，串联三大模块。
+5. 编写 Compose UI 测试 + ViewModel 单测，完成文档同步。
 
-3. **视频播放器** (2-3天)
-   - ExoPlayer集成
-   - 播放控制
-   - 进度保存
-   - 笔记功能
+### 验收标准（引用自 `学习板块plan.md`）
+- M1：论文模块可正常浏览、刷新、返回。
+- M2：技能学习模块支持筛选、收藏，数据持久化成功。
+- M3：考公模块加载题库、展示进度并能启动刷题入口。
+- M4：全部测试通过，相关文档（`plan.md`、`YANLAB_设计文档.md`、`执行.md`）已更新。
 
 ---
 

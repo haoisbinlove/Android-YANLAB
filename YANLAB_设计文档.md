@@ -22,7 +22,7 @@
 **项目名称**: YANLAB  
 **包名**: com.yanlab.app  
 **目标用户**: 本科生和研究生  
-**核心理念**: 学习与娱乐平衡，智能化时间管理，可爱友好的学习伙伴  
+**核心理念**: 学习与娱乐平衡，智能化时间管理，可爱友好的学习伙伴
 **当前状态**: 项目初始化完成，基础架构已搭建，核心功能待开发
 
 > **📌 文档调整说明**: 本设计文档已根据实际项目结构进行更新，所有代码示例、包名、目录结构均与实际项目保持一致。文档中标注了 `[已实现]`、`[待实现]`、`[已配置]`、`[待添加]` 等状态标记，方便开发团队了解当前进度。
@@ -54,7 +54,7 @@
 
 #### 🔄 进行中
 - 无（项目处于初始化完成状态）
-
+ 
 #### ⏳ 待开发模块
 
 **1. 核心架构层**
@@ -1481,6 +1481,8 @@ data class BackupData(
 
 ##### 当前配置状态 (app/build.gradle.kts)
 ```kotlin
+// 文件位置：app/build.gradle.kts（注意是 app 目录下的文件）
+
 // ⚠️ 当前状态：Release构建未启用混淆
 buildTypes {
     release {
@@ -1497,7 +1499,9 @@ buildTypes {
 
 ##### 推荐配置（待实施）
 ```kotlin
-// ProGuard/R8混淆配置（待更新到build.gradle.kts）
+// 文件位置：app/build.gradle.kts
+
+// ProGuard/R8混淆配置（待更新）
 buildTypes {
     release {
         isMinifyEnabled = true           // 启用代码压缩
@@ -2872,6 +2876,10 @@ data class UpdatePlan(
 ## 📱 功能板块详细设计
 
 ### 🎓 一、学习板块 (Study Module)
+
+> 📄 实施计划请参阅 `学习板块plan.md`（v1.3，2025-10-26），其中包含详细 WBS、排期及验收标准。本章保持产品/交互设计视角。
+> 
+> **v1.3 技术亮点**：Clean Architecture 分层、路由规划、Entity 命名规范、环形进度条、响应式布局（移动端 Drawer/平板分屏）、打卡提醒（WorkManager）、Hilt 优化、WebView 防泄漏。
 
 #### 1.1 首页布局
 ```
@@ -4526,14 +4534,17 @@ git clone <repository-url>
 ```
 
 ### 4. 项目配置文件说明
+
+**重要**：Android 项目包含多个构建文件，理解它们的区别很重要：
+
 ```
 YANLAB/
-├── build.gradle.kts          # 项目级构建配置
-├── settings.gradle.kts       # 项目设置
+├── build.gradle.kts          # 🔴 项目级配置（配置插件版本，apply false）
+├── settings.gradle.kts       # 项目设置（声明模块）
 ├── gradle/
-│   └── libs.versions.toml    # 依赖版本管理（推荐方式）
+│   └── libs.versions.toml    # 📦 依赖版本管理（统一管理版本号）
 ├── app/
-│   ├── build.gradle.kts      # 应用级构建配置
+│   ├── build.gradle.kts      # 🔵 应用模块配置（应用插件，添加依赖）
 │   ├── proguard-rules.pro    # 混淆规则
 │   └── src/
 │       ├── main/
@@ -4544,6 +4555,21 @@ YANLAB/
 │       └── androidTest/      # UI测试
 └── local.properties          # 本地SDK路径（不纳入版本控制）
 ```
+
+**配置文件关系说明**：
+- 🔴 **根目录 `build.gradle.kts`**：
+  - 作用：声明项目级插件版本
+  - 特点：插件使用 `apply false`，表示声明但不在此应用
+  - 示例：`alias(libs.plugins.hilt) apply false`
+
+- 🔵 **`app/build.gradle.kts`**：
+  - 作用：应用模块的具体配置
+  - 特点：应用插件并添加依赖
+  - 示例：`alias(libs.plugins.hilt)` （不带 apply false）
+
+- 📦 **`gradle/libs.versions.toml`**：
+  - 作用：集中管理所有依赖和插件的版本号
+  - 优点：版本统一，易于维护
 
 ### 5. 当前可运行的功能
 - ✅ 基础应用启动

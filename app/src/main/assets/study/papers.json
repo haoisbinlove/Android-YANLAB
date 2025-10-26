@@ -1,0 +1,159 @@
+{
+  "papers": [
+    {
+      "id": "scholar",
+      "title": "Google Scholar",
+      "url": "https://scholar.google.com",
+      "type": "LINK",
+      "parentId": null
+    },
+    {
+      "id": "ccf_international",
+      "title": "CCF推荐国际学术刊物目录",
+      "url": "",
+      "type": "GROUP",
+      "parentId": null
+    },
+    {
+      "id": "ccf_arch",
+      "title": "计算机体系结构/并行与分布计算/存储系统",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/ARCH_DCP_SS/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_network",
+      "title": "计算机网络",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/CN/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_security",
+      "title": "网络与信息安全",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/NIS/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_software",
+      "title": "软件工程/系统软件/程序设计语言",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/SE_SS_PL/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_database",
+      "title": "数据库/数据挖掘/内容检索",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/DB_DM_CR/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_theory",
+      "title": "计算机科学理论",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/TCS/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_graphics",
+      "title": "计算机图形学与多媒体",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/CGM/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_ai",
+      "title": "人工智能",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/AI/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_hci",
+      "title": "人机交互与普适计算",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/HCI_UC/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_interdisciplinary",
+      "title": "交叉/综合/新兴",
+      "url": "https://www.ccf.org.cn/Academic_Evaluation/ICE/",
+      "type": "LINK",
+      "parentId": "ccf_international"
+    },
+    {
+      "id": "ccf_chinese",
+      "title": "CCF推荐中文学术刊物目录",
+      "url": "",
+      "type": "GROUP",
+      "parentId": null
+    },
+    {
+      "id": "ccf_big_data",
+      "title": "大数据挖掘与分析（Big Data Mining and Analytics）",
+      "url": "https://www.sciopen.com/journal/2096-0654",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_chinese_electronics",
+      "title": "电子学报（Chinese Journal of Electronics）",
+      "url": "http://cje.ejournal.org.cn/",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_cybersecurity",
+      "title": "网络空间安全科学与技术（Cybersecurity）",
+      "url": "http://www.cybersecurity.org.cn/",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_fcs",
+      "title": "计算机科学前沿（Frontiers of Computer Science）",
+      "url": "https://www.springer.com/journal/11704",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_fitee",
+      "title": "信息与电子工程前沿（Frontiers of Information Technology & Electronic Engineering）",
+      "url": "http://www.jzus.zju.edu.cn/",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_jas",
+      "title": "自动化学报（Journal of Automatica Sinica）",
+      "url": "http://www.aas.net.cn/",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_jcst",
+      "title": "计算机科学技术学报（Journal of Computer Science and Technology）",
+      "url": "http://jcst.ict.ac.cn/",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_scis",
+      "title": "中国科学：信息科学（SCIENTIA SINICA Informationis）",
+      "url": "http://scis.scichina.com/",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    },
+    {
+      "id": "ccf_jeit",
+      "title": "电子与信息学报",
+      "url": "http://jeit.ie.ac.cn/",
+      "type": "LINK",
+      "parentId": "ccf_chinese"
+    }
+  ]
+}
+

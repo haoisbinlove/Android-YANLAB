@@ -1,0 +1,137 @@
+{
+  "examBanks": [
+    {
+      "id": "civil-2024-xingce",
+      "title": "2024国考行测真题",
+      "type": "CivilService",
+      "description": "2024年国家公务员考试行政职业能力测验真题",
+      "totalQuestions": 135,
+      "difficulty": "进阶",
+      "tags": ["国考", "行测", "2024"],
+      "lastUpdated": 1698768000000,
+      "completedQuestions": 0,
+      "correctRate": 0.0
+    },
+    {
+      "id": "civil-2023-xingce",
+      "title": "2023国考行测真题",
+      "type": "CivilService",
+      "description": "2023年国家公务员考试行政职业能力测验真题",
+      "totalQuestions": 135,
+      "difficulty": "进阶",
+      "tags": ["国考", "行测", "2023"],
+      "lastUpdated": 1667232000000,
+      "completedQuestions": 68,
+      "correctRate": 0.72
+    },
+    {
+      "id": "civil-2024-shenlun",
+      "title": "2024国考申论真题",
+      "type": "CivilService",
+      "description": "2024年国家公务员考试申论真题",
+      "totalQuestions": 5,
+      "difficulty": "高级",
+      "tags": ["国考", "申论", "2024"],
+      "lastUpdated": 1698768000000,
+      "completedQuestions": 0,
+      "correctRate": 0.0
+    },
+    {
+      "id": "civil-changshi-collection",
+      "title": "公务员常识判断题库",
+      "type": "CivilService",
+      "description": "涵盖政治、经济、法律、历史、地理、科技等常识题目",
+      "totalQuestions": 500,
+      "difficulty": "入门",
+      "tags": ["国考", "常识", "题库"],
+      "lastUpdated": 1701360000000,
+      "completedQuestions": 125,
+      "correctRate": 0.68
+    },
+    {
+      "id": "civil-yanyi-collection",
+      "title": "公务员言语理解题库",
+      "type": "CivilService",
+      "description": "逻辑填空、语句表达、片段阅读等专项训练",
+      "totalQuestions": 400,
+      "difficulty": "入门",
+      "tags": ["国考", "言语", "题库"],
+      "lastUpdated": 1701360000000,
+      "completedQuestions": 240,
+      "correctRate": 0.85
+    },
+    {
+      "id": "civil-shuliang-collection",
+      "title": "公务员数量关系题库",
+      "type": "CivilService",
+      "description": "数学运算、数字推理等专项训练",
+      "totalQuestions": 300,
+      "difficulty": "进阶",
+      "tags": ["国考", "数量", "题库"],
+      "lastUpdated": 1701360000000,
+      "completedQuestions": 45,
+      "correctRate": 0.52
+    },
+    {
+      "id": "institution-2024-zonghe",
+      "title": "2024事业单位综合知识真题",
+      "type": "Institution",
+      "description": "2024年事业单位招聘考试综合知识真题",
+      "totalQuestions": 100,
+      "difficulty": "进阶",
+      "tags": ["事业单位", "综合知识", "2024"],
+      "lastUpdated": 1704038400000,
+      "completedQuestions": 0,
+      "correctRate": 0.0
+    },
+    {
+      "id": "institution-2023-zonghe",
+      "title": "2023事业单位综合知识真题",
+      "type": "Institution",
+      "description": "2023年事业单位招聘考试综合知识真题",
+      "totalQuestions": 100,
+      "difficulty": "进阶",
+      "tags": ["事业单位", "综合知识", "2023"],
+      "lastUpdated": 1672502400000,
+      "completedQuestions": 78,
+      "correctRate": 0.79
+    },
+    {
+      "id": "institution-gongji-collection",
+      "title": "事业单位公共基础题库",
+      "type": "Institution",
+      "description": "政治、经济、法律、管理、公文、科技人文等专项训练",
+      "totalQuestions": 600,
+      "difficulty": "入门",
+      "tags": ["事业单位", "公基", "题库"],
+      "lastUpdated": 1704038400000,
+      "completedQuestions": 180,
+      "correctRate": 0.75
+    },
+    {
+      "id": "institution-xingli-collection",
+      "title": "事业单位行政职业能力题库",
+      "type": "Institution",
+      "description": "言语理解、数量关系、判断推理、资料分析等综合题库",
+      "totalQuestions": 450,
+      "difficulty": "进阶",
+      "tags": ["事业单位", "行测", "题库"],
+      "lastUpdated": 1704038400000,
+      "completedQuestions": 112,
+      "correctRate": 0.64
+    },
+    {
+      "id": "institution-xiezuo-collection",
+      "title": "事业单位写作题库",
+      "type": "Institution",
+      "description": "应用文写作、议论文写作等专项训练",
+      "totalQuestions": 50,
+      "difficulty": "高级",
+      "tags": ["事业单位", "写作", "题库"],
+      "lastUpdated": 1704038400000,
+      "completedQuestions": 5,
+      "correctRate": 0.60
+    }
+  ]
+}
+

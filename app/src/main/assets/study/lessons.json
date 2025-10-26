@@ -1,0 +1,135 @@
+{
+  "lessons": [
+    {
+      "id": "kotlin-101",
+      "title": "Kotlin 基础",
+      "description": "从零开始学习Kotlin编程语言，掌握Android开发必备技能",
+      "category": "课程",
+      "tags": ["语言", "安卓", "Kotlin"],
+      "difficulty": "入门",
+      "progress": 0.0,
+      "isFavorite": false,
+      "coverUrl": "",
+      "totalDuration": 3600,
+      "chapterCount": 12
+    },
+    {
+      "id": "android-compose",
+      "title": "Jetpack Compose 实战",
+      "description": "全面学习Compose UI开发，构建现代化Android应用",
+      "category": "课程",
+      "tags": ["安卓", "Compose", "UI"],
+      "difficulty": "进阶",
+      "progress": 0.35,
+      "isFavorite": true,
+      "coverUrl": "",
+      "totalDuration": 7200,
+      "chapterCount": 20
+    },
+    {
+      "id": "mvvm-architecture",
+      "title": "Android MVVM 架构设计",
+      "description": "深入理解MVVM架构模式，打造可维护的应用架构",
+      "category": "课程",
+      "tags": ["架构", "安卓", "MVVM"],
+      "difficulty": "进阶",
+      "progress": 0.60,
+      "isFavorite": true,
+      "coverUrl": "",
+      "totalDuration": 5400,
+      "chapterCount": 15
+    },
+    {
+      "id": "kotlin-coroutines",
+      "title": "Kotlin 协程实战",
+      "description": "掌握Kotlin协程，轻松处理Android异步编程",
+      "category": "课程",
+      "tags": ["Kotlin", "协程", "异步"],
+      "difficulty": "进阶",
+      "progress": 0.0,
+      "isFavorite": false,
+      "coverUrl": "",
+      "totalDuration": 4500,
+      "chapterCount": 10
+    },
+    {
+      "id": "room-database",
+      "title": "Room 数据库实战",
+      "description": "掌握Room数据库的使用，实现本地数据持久化",
+      "category": "课程",
+      "tags": ["数据库", "Room", "安卓"],
+      "difficulty": "入门",
+      "progress": 0.80,
+      "isFavorite": true,
+      "coverUrl": "",
+      "totalDuration": 3000,
+      "chapterCount": 8
+    },
+    {
+      "id": "hilt-di",
+      "title": "Hilt 依赖注入",
+      "description": "学习Hilt依赖注入框架，简化Android应用架构",
+      "category": "课程",
+      "tags": ["Hilt", "依赖注入", "架构"],
+      "difficulty": "进阶",
+      "progress": 0.0,
+      "isFavorite": false,
+      "coverUrl": "",
+      "totalDuration": 2700,
+      "chapterCount": 6
+    },
+    {
+      "id": "kotlin-practice-1",
+      "title": "Kotlin 基础练习题（50题）",
+      "description": "通过实战练习巩固Kotlin基础语法",
+      "category": "练习",
+      "tags": ["Kotlin", "练习"],
+      "difficulty": "入门",
+      "progress": 0.0,
+      "isFavorite": false,
+      "coverUrl": "",
+      "totalDuration": 1800,
+      "chapterCount": 50
+    },
+    {
+      "id": "compose-ui-practice",
+      "title": "Compose UI 组件练习",
+      "description": "实战练习Compose常用UI组件的使用",
+      "category": "练习",
+      "tags": ["Compose", "UI", "练习"],
+      "difficulty": "入门",
+      "progress": 0.25,
+      "isFavorite": true,
+      "coverUrl": "",
+      "totalDuration": 2400,
+      "chapterCount": 30
+    },
+    {
+      "id": "android-interview-exam",
+      "title": "Android面试题精选",
+      "description": "精选100道Android面试高频题，助你求职成功",
+      "category": "试卷",
+      "tags": ["面试", "安卓"],
+      "difficulty": "进阶",
+      "progress": 0.0,
+      "isFavorite": false,
+      "coverUrl": "",
+      "totalDuration": 3600,
+      "chapterCount": 100
+    },
+    {
+      "id": "kotlin-advanced-exam",
+      "title": "Kotlin 高级特性测试",
+      "description": "测试你对Kotlin高级特性的掌握程度",
+      "category": "试卷",
+      "tags": ["Kotlin", "高级"],
+      "difficulty": "高级",
+      "progress": 1.0,
+      "isFavorite": true,
+      "coverUrl": "",
+      "totalDuration": 4200,
+      "chapterCount": 60
+    }
+  ]
+}
+
