@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.yanlab.app.presentation.study.paper.PaperScreen
 import com.yanlab.app.presentation.study.learning.LearningScreen
+import com.yanlab.app.presentation.study.exam.ExamScreen
 
 /**
  * 学习板块根页面
@@ -17,6 +18,7 @@ import com.yanlab.app.presentation.study.learning.LearningScreen
  * Phase 1 验收页面：显示从 Mock 数据加载的学习板块内容
  * Phase 2: 添加子模块导航（论文我超爱）
  * Phase 3: 添加子模块导航（技术猛猛学）
+ * Phase 4: 添加子模块导航（考公考公！）
  */
 @Composable
 fun StudyScreen(
@@ -39,8 +41,9 @@ fun StudyScreen(
             )
         }
         StudyModule.EXAM -> {
-            // TODO: Phase 4 - 考公考公！
-            Text("考公考公！ - 开发中")
+            ExamScreen(
+                onBack = { currentModule = null }
+            )
         }
         null -> {
             StudyContent(
