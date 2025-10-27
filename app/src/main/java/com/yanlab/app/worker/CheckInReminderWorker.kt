@@ -1,12 +1,16 @@
 package com.yanlab.app.worker
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -61,6 +65,18 @@ class CheckInReminderWorker @AssistedInject constructor(
     private fun sendCheckInReminder() {
         val context = applicationContext
         
+        // 检查通知权限（Android 13+）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ActivityCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                Timber.w("CheckInReminderWorker: POST_NOTIFICATIONS permission not granted")
+                return
+            }
+        }
+        
         // 创建通知渠道（Android 8.0+）
         createNotificationChannel(context)
         
@@ -94,8 +110,7 @@ class CheckInReminderWorker @AssistedInject constructor(
             .build()
         
         // 发送通知
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.notify(NOTIFICATION_ID, notification)
+        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
         
         Timber.d("CheckInReminderWorker: Notification sent")
     }
