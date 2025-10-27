@@ -189,7 +189,7 @@ fun PaperScreen(
 }
 
 /**
- * 资源导航菜单（递归显示）
+ * 资源导航菜单（扁平化显示）
  */
 @Composable
 private fun PaperNavigationMenu(
@@ -197,20 +197,14 @@ private fun PaperNavigationMenu(
     selectedResourceId: String?,
     expandedGroups: Set<String>,
     onSelectResource: (PaperResource) -> Unit,
-    onToggleGroup: (String) -> Unit,
-    level: Int = 0
+    onToggleGroup: (String) -> Unit
 ) {
-    val rootResources = if (level == 0) {
-        resources.filter { it.parentId == null }
-    } else {
-        resources
+    // 构建扁平化的显示列表
+    val flattenedList = remember(resources, expandedGroups) {
+        buildFlattenedList(resources, expandedGroups)
     }
     
-    rootResources.forEach { resource ->
-        val childResources = resources.filter { it.parentId == resource.id }
-        val hasChildren = childResources.isNotEmpty()
-        val isExpanded = resource.id in expandedGroups
-        
+    flattenedList.forEach { (resource, level) ->
         DropdownMenuItem(
             text = {
                 Row(
@@ -223,7 +217,7 @@ private fun PaperNavigationMenu(
                     // 图标
                     Icon(
                         imageVector = if (resource.type == ResourceType.GROUP) {
-                            if (isExpanded) Icons.Default.ExpandMore else Icons.Default.ChevronRight
+                            if (resource.id in expandedGroups) Icons.Default.ExpandMore else Icons.Default.ChevronRight
                         } else {
                             Icons.Default.Link
                         },
@@ -262,19 +256,31 @@ private fun PaperNavigationMenu(
                 }
             }
         )
+    }
+}
+
+/**
+ * 构建扁平化的资源列表
+ */
+private fun buildFlattenedList(
+    resources: List<PaperResource>,
+    expandedGroups: Set<String>,
+    parentId: String? = null,
+    level: Int = 0
+): List<Pair<PaperResource, Int>> {
+    val result = mutableListOf<Pair<PaperResource, Int>>()
+    
+    resources.filter { it.parentId == parentId }.forEach { resource ->
+        // 添加当前资源
+        result.add(resource to level)
         
-        // 递归显示子项
-        if (isExpanded && hasChildren) {
-            PaperNavigationMenu(
-                resources = childResources,
-                selectedResourceId = selectedResourceId,
-                expandedGroups = expandedGroups,
-                onSelectResource = onSelectResource,
-                onToggleGroup = onToggleGroup,
-                level = level + 1
-            )
+        // 如果是展开的分组，递归添加子项
+        if (resource.type == ResourceType.GROUP && resource.id in expandedGroups) {
+            result.addAll(buildFlattenedList(resources, expandedGroups, resource.id, level + 1))
         }
     }
+    
+    return result
 }
 
 /**
