@@ -119,21 +119,61 @@ fun PaperScreen(
                                 .heightIn(max = 500.dp) // 限制最大高度
                                 .width(280.dp) // 设置菜单宽度
                         ) {
-                            // 添加滚动容器
-                            Column(
-                                modifier = Modifier
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(vertical = 8.dp)
-                            ) {
-                                PaperNavigationMenu(
-                                    resources = uiState.paperResources,
-                                    selectedResourceId = uiState.selectedResource?.id,
-                                    expandedGroups = uiState.expandedGroups,
-                                    onSelectResource = {
-                                        viewModel.selectResource(it)
-                                        menuExpanded = false
+                            // 构建扁平化列表
+                            val flattenedList = remember(uiState.paperResources, uiState.expandedGroups) {
+                                buildFlattenedList(uiState.paperResources, uiState.expandedGroups)
+                            }
+                            
+                            // 渲染菜单项
+                            flattenedList.forEach { (resource, level) ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Spacer(modifier = Modifier.width((level * 16).dp))
+                                            
+                                            Icon(
+                                                imageVector = if (resource.type == ResourceType.GROUP) {
+                                                    if (resource.id in uiState.expandedGroups) Icons.Default.ExpandMore else Icons.Default.ChevronRight
+                                                } else {
+                                                    Icons.Default.Link
+                                                },
+                                                contentDescription = null,
+                                                modifier = Modifier.size(20.dp),
+                                                tint = if (resource.id == uiState.selectedResource?.id) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurface
+                                                }
+                                            )
+                                            
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            
+                                            Text(
+                                                text = resource.title,
+                                                style = if (resource.type == ResourceType.GROUP) {
+                                                    MaterialTheme.typography.titleSmall
+                                                } else {
+                                                    MaterialTheme.typography.bodyMedium
+                                                },
+                                                color = if (resource.id == uiState.selectedResource?.id) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurface
+                                                }
+                                            )
+                                        }
                                     },
-                                    onToggleGroup = viewModel::toggleGroup
+                                    onClick = {
+                                        if (resource.type == ResourceType.GROUP) {
+                                            viewModel.toggleGroup(resource.id)
+                                        } else {
+                                            viewModel.selectResource(resource)
+                                            menuExpanded = false
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -185,77 +225,6 @@ fun PaperScreen(
                 }
             }
         }
-    }
-}
-
-/**
- * 资源导航菜单（扁平化显示）
- */
-@Composable
-private fun PaperNavigationMenu(
-    resources: List<PaperResource>,
-    selectedResourceId: String?,
-    expandedGroups: Set<String>,
-    onSelectResource: (PaperResource) -> Unit,
-    onToggleGroup: (String) -> Unit
-) {
-    // 构建扁平化的显示列表
-    val flattenedList = remember(resources, expandedGroups) {
-        buildFlattenedList(resources, expandedGroups)
-    }
-    
-    flattenedList.forEach { (resource, level) ->
-        DropdownMenuItem(
-            text = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // 缩进
-                    Spacer(modifier = Modifier.width((level * 16).dp))
-                    
-                    // 图标
-                    Icon(
-                        imageVector = if (resource.type == ResourceType.GROUP) {
-                            if (resource.id in expandedGroups) Icons.Default.ExpandMore else Icons.Default.ChevronRight
-                        } else {
-                            Icons.Default.Link
-                        },
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = if (resource.id == selectedResourceId) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
-                    )
-                    
-                    Spacer(modifier = Modifier.width(8.dp))
-                    
-                    // 文字
-                    Text(
-                        text = resource.title,
-                        style = if (resource.type == ResourceType.GROUP) {
-                            MaterialTheme.typography.titleSmall
-                        } else {
-                            MaterialTheme.typography.bodyMedium
-                        },
-                        color = if (resource.id == selectedResourceId) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
-                    )
-                }
-            },
-            onClick = {
-                if (resource.type == ResourceType.GROUP) {
-                    onToggleGroup(resource.id)
-                } else {
-                    onSelectResource(resource)
-                }
-            }
-        )
     }
 }
 
