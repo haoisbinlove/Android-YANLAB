@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -113,18 +114,28 @@ fun PaperScreen(
                         // 下拉菜单显示资源导航
                         DropdownMenu(
                             expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false }
+                            onDismissRequest = { menuExpanded = false },
+                            modifier = Modifier
+                                .heightIn(max = 500.dp) // 限制最大高度
+                                .width(280.dp) // 设置菜单宽度
                         ) {
-                            PaperNavigationMenu(
-                                resources = uiState.paperResources,
-                                selectedResourceId = uiState.selectedResource?.id,
-                                expandedGroups = uiState.expandedGroups,
-                                onSelectResource = {
-                                    viewModel.selectResource(it)
-                                    menuExpanded = false
-                                },
-                                onToggleGroup = viewModel::toggleGroup
-                            )
+                            // 添加滚动容器
+                            Column(
+                                modifier = Modifier
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(vertical = 8.dp)
+                            ) {
+                                PaperNavigationMenu(
+                                    resources = uiState.paperResources,
+                                    selectedResourceId = uiState.selectedResource?.id,
+                                    expandedGroups = uiState.expandedGroups,
+                                    onSelectResource = {
+                                        viewModel.selectResource(it)
+                                        menuExpanded = false
+                                    },
+                                    onToggleGroup = viewModel::toggleGroup
+                                )
+                            }
                         }
                     }
                 }
