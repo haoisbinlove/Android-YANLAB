@@ -51,11 +51,18 @@ class PaperViewModel @Inject constructor(
                     // 默认选中第一个叶子节点（非分组节点）
                     val firstLeaf = resources.firstOrNull { it.type.isLeaf }
                     
+                    // 获取所有分组ID，默认全部展开
+                    val allGroupIds = resources
+                        .filter { !it.type.isLeaf }
+                        .map { it.id }
+                        .toSet()
+                    
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             paperResources = resources,
-                            selectedResource = firstLeaf
+                            selectedResource = firstLeaf,
+                            expandedGroups = allGroupIds  // 默认展开所有分组
                         )
                     }
                 }

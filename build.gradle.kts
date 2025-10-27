@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     // Hilt 和 KSP 必须在同一作用域声明，避免类加载器冲突
 //    alias(libs.plugins.ksp) apply false
+    // id("com.google.dagger.hilt.android") version "2.57.1" apply false
 
 }
 

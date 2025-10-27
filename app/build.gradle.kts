@@ -9,6 +9,10 @@ plugins {
     //必须启用 kapt
     kotlin("kapt")
     alias(libs.plugins.ksp)
+
+    // id("com.android.application")
+    // kotlin("android")
+    // id("dagger.hilt.android.plugin")
 }
 
 android {
