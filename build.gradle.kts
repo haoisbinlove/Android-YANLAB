@@ -13,6 +13,9 @@ plugins {
 //    alias(libs.plugins.ksp) apply false
     // id("com.google.dagger.hilt.android") version "2.57.1" apply false
 
+    // 添加 Firebase SDK 依赖
+    id("com.google.gms.google-services") version "4.4.4" apply false
+
 }
 
 // 加入强制统一 JavaPoet 版本

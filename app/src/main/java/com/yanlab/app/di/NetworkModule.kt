@@ -4,6 +4,8 @@ import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFact
 import com.yanlab.app.data.remote.NetworkConfig
 import com.yanlab.app.data.remote.interceptor.AuthInterceptor
 import com.yanlab.app.data.remote.interceptor.LoggingInterceptor
+import com.yanlab.app.data.auth.api.PocketBaseAuthApi
+import com.yanlab.app.data.entertainment.api.MoodWallApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,6 +16,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import javax.inject.Named
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -61,4 +64,29 @@ object NetworkModule{
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()
     }
+
+    @Provides
+    @Singleton
+    @Named("mood")
+    fun provideMoodRetrofit(
+        okHttpClient: OkHttpClient,
+        json: Json
+    ): Retrofit {
+        val contentType = "application/json".toMediaType()
+        return Retrofit.Builder()
+            .baseUrl(NetworkConfig.MOOD_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(json.asConverterFactory(contentType))
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun providePocketBaseAuthApi(retrofit: Retrofit): PocketBaseAuthApi =
+        retrofit.create(PocketBaseAuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideMoodWallApi(@Named("mood") retrofit: Retrofit): MoodWallApi =
+        retrofit.create(MoodWallApi::class.java)
 }

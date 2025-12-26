@@ -134,6 +134,8 @@ fun LearningCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+
+                // 移除“预览”标注（避免展示待开发/接入提示）
             }
             
             Spacer(modifier = Modifier.height(4.dp))
@@ -337,4 +339,3 @@ fun CompleteBadge() {
         }
     }
 }
-

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "yanlab_modules",
+    "question": "YANLAB 有哪些板块?",
+    "answer": "YANLAB 包含 学习、规划、娱乐、AI、设置 五大板块，每个板块都遵循粉蓝玻璃态视觉。",
+    "tags": ["yanlab", "模块"]
+  },
+  {
+    "id": "reminder_rules",
+    "question": "提醒如何分类?",
+    "answer": "ReminderType 分为 STUDY_REVIEW、REST_BREAK、PLAN_DEADLINE、HABIT_CHECKIN、FOCUS_SESSION 与 CUSTOM。",
+    "tags": ["提醒", "规则"]
+  },
+  {
+    "id": "ai_persona",
+    "question": "AI 助手说话语气?",
+    "answer": "使用 YanYan 特有的可爱语气，中英混合并带轻松 emoji，例如：'休息 5 分钟再上场，we got this~'",
+    "tags": ["AI", "语气"]
+  }
+]

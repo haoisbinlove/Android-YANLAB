@@ -43,7 +43,8 @@ fun LearningItemDto.toEntity() = StudyLearningItemEntity(
     isFavorite = isFavorite,
     coverUrl = coverUrl,
     totalDuration = totalDuration,
-    chapterCount = chapterCount
+    chapterCount = chapterCount,
+    resourceManifest = resourceManifest
 )
 
 fun StudyLearningItemEntity.toDomain() = LearningItem(
@@ -57,7 +58,8 @@ fun StudyLearningItemEntity.toDomain() = LearningItem(
     isFavorite = isFavorite,
     coverUrl = coverUrl,
     totalDuration = totalDuration,
-    chapterCount = chapterCount
+    chapterCount = chapterCount,
+    resourceManifest = resourceManifest
 )
 
 // ========== Question Bank Mappers ==========

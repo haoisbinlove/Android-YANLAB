@@ -2,8 +2,11 @@ package com.yanlab.app.di
 
 import android.content.Context
 import androidx.room.Room
+import com.yanlab.app.data.ai.local.AIDao
 import com.yanlab.app.data.local.YANLABDatabase
 import com.yanlab.app.data.local.dao.*
+import com.yanlab.app.data.local.migration.DatabaseMigrations
+import com.yanlab.app.data.planning.dao.*
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,9 +28,11 @@ object DatabaseModule {
             YANLABDatabase::class.java,
             YANLABDatabase.DATABASE_NAME
         )
-            .fallbackToDestructiveMigration()
+            .addMigrations(*DatabaseMigrations.getAllMigrations())
             .build()
     }
+
+    // ========== 核心模块 DAO ==========
 
     @Provides
     fun provideUserDao(database: YANLABDatabase): UserDao {
@@ -47,5 +52,24 @@ object DatabaseModule {
     @Provides
     fun provideFocusSessionDao(database: YANLABDatabase): FocusSessionDao {
         return database.focusSessionDao()
+    }
+
+    // ========== 规划板块 DAO ==========
+
+    @Provides
+    fun providePlanDao(database: YANLABDatabase): PlanDao {
+        return database.planDao()
+    }
+
+    @Provides
+    fun providePlanProgressDao(database: YANLABDatabase): PlanProgressDao {
+        return database.planProgressDao()
+    }
+
+    // ========== AI 模块 DAO ==========
+
+    @Provides
+    fun provideAiMessageDao(database: YANLABDatabase): AIDao {
+        return database.aiMessageDao()
     }
 }

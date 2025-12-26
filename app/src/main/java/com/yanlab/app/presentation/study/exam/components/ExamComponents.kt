@@ -3,6 +3,7 @@ package com.yanlab.app.presentation.study.exam.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -78,6 +79,7 @@ fun CheckInStreakBadge(
     consecutiveDays: Int,
     hasCheckedToday: Boolean,
     onCheckIn: () -> Unit,
+    onCheckedBadgeClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -134,6 +136,7 @@ fun CheckInStreakBadge(
                 }
             } else {
                 Surface(
+                    modifier = Modifier.clickable(onClick = onCheckedBadgeClick),
                     color = Color(0xFF4CAF50),  // Green
                     shape = RoundedCornerShape(8.dp)
                 ) {
@@ -174,36 +177,64 @@ fun CheckInCalendar(
             
             // 获取最近30天
             val calendar = Calendar.getInstance()
-            val today = calendar.timeInMillis
-            val dates = (0 until 30).map { daysAgo ->
-                calendar.time = Date(today - daysAgo * 24 * 60 * 60 * 1000)
-                calendar.set(Calendar.HOUR_OF_DAY, 0)
-                calendar.set(Calendar.MINUTE, 0)
-                calendar.set(Calendar.SECOND, 0)
-                calendar.set(Calendar.MILLISECOND, 0)
-                calendar.timeInMillis
-            }.reversed()
+            val today = calendar.apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+
+            fun dayKey(timestamp: Long): Int {
+                val cal = Calendar.getInstance().apply { timeInMillis = timestamp }
+                return cal.get(Calendar.YEAR) * 1000 + cal.get(Calendar.DAY_OF_YEAR)
+            }
             
             // 将打卡记录转换为日期集合
-            val checkInDates = checkInRecords.map { it.date }.toSet()
+            val checkInDayKeys = checkInRecords.map { dayKey(it.date) }.toSet()
+
+            val monthCal = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                set(Calendar.DAY_OF_MONTH, 1)
+            }
+            val daysInMonth = monthCal.getActualMaximum(Calendar.DAY_OF_MONTH)
+            val firstDayOfWeek = monthCal.get(Calendar.DAY_OF_WEEK) // 1=Sun..7=Sat
+            val leadingEmpty = (firstDayOfWeek + 5) % 7 // Monday-first
+
+            val cells = buildList<Long?> {
+                repeat(leadingEmpty) { add(null) }
+                for (day in 1..daysInMonth) {
+                    monthCal.set(Calendar.DAY_OF_MONTH, day)
+                    add(monthCal.timeInMillis)
+                }
+                while (size % 7 != 0) add(null)
+            }
             
             // 7列网格
             LazyVerticalGrid(
                 columns = GridCells.Fixed(7),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 240.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                userScrollEnabled = false
             ) {
-                items(dates.size) { index ->
-                    val date = dates[index]
-                    val isCheckedIn = date in checkInDates
-                    val isToday = isSameDay(date, today)
-                    
-                    CheckInDayCell(
-                        date = date,
-                        isCheckedIn = isCheckedIn,
-                        isToday = isToday
-                    )
+                items(cells.size) { index ->
+                    val date = cells[index]
+                    if (date == null) {
+                        Box(modifier = Modifier.size(40.dp))
+                    } else {
+                        val isCheckedIn = dayKey(date) in checkInDayKeys
+                        val isToday = isSameDay(date, today)
+                        CheckInDayCell(
+                            date = date,
+                            isCheckedIn = isCheckedIn,
+                            isToday = isToday
+                        )
+                    }
                 }
             }
             
@@ -437,4 +468,3 @@ private fun formatDate(timestamp: Long): String {
     val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     return sdf.format(Date(timestamp))
 }
-

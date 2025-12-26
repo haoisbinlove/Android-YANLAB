@@ -1,31 +1,13 @@
-package com.yanlab.app.presentation.study.paper
-
-import com.yanlab.app.domain.study.model.PaperResource
+﻿package com.yanlab.app.presentation.study.paper
 
 /**
- * 论文我超爱 UI 状态
- * 
- * 管理导航列表和 WebView 显示状态
+ * 「论文我超爱」界面的 UI 状态。
+ *
+ * 新版交互以期刊目录为中心，仅需记住当前选中的目录类型、
+ * 高亮学科以及搜索关键字即可重建界面。
  */
 data class PaperUiState(
-    val isLoading: Boolean = true,
-    val error: String? = null,
-    
-    // 论文资源列表（树形结构）
-    val paperResources: List<PaperResource> = emptyList(),
-    
-    // 当前选中的资源
-    val selectedResource: PaperResource? = null,
-    
-    // 展开的导航分组（用于折叠列表）
-    val expandedGroups: Set<String> = emptySet(),
-    
-    // WebView 状态
-    val isWebViewLoading: Boolean = false,
-    val webViewError: String? = null,
-    val webViewProgress: Int = 0,
-    
-    // 抽屉状态（移动端）
-    val isDrawerOpen: Boolean = false
+    val selectedCatalog: JournalCatalogType = JournalCatalogType.INTERNATIONAL,
+    val activeDisciplineId: String? = JournalCatalogData.defaultDisciplineId(JournalCatalogType.INTERNATIONAL),
+    val searchQuery: String = ""
 )
-

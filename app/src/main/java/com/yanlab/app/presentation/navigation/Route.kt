@@ -7,6 +7,14 @@ sealed class Route(val route: String) {
     object Fun : Route("fun")
     object AI : Route("ai")
     object Settings : Route("settings")
+    object MoodWall : Route("mood_wall")
+    object StudyPaper : Route(StudyDestinations.Paper)
+    object StudyLearning : Route(StudyDestinations.Learning)
+    object StudyExam : Route(StudyDestinations.Exam)
+
+    // 新增：认证路由
+    object Login : Route("login")
+    object Register : Route("register")
 
     // 学习板块子页面
     object CourseDetail : Route("course/{courseId}") {
@@ -31,4 +39,6 @@ sealed class Route(val route: String) {
     object Profile : Route("profile")
     object ThemeSettings : Route("theme_settings")
     object About : Route("about")
+    object ResetPassword : Route("reset_password")
+    object SettingsHelp : Route("settings_help")
 }

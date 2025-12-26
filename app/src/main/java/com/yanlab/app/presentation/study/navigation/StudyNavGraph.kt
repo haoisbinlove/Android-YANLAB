@@ -11,8 +11,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import com.yanlab.app.presentation.navigation.StudyDestinations
+import androidx.navigation.navArgument
 import com.yanlab.app.presentation.study.exam.ExamScreen
+import com.yanlab.app.presentation.study.exam.session.PracticeSessionScreen
 import com.yanlab.app.presentation.study.learning.LearningScreen
+import com.yanlab.app.presentation.study.learning.LessonDetailScreen
 import com.yanlab.app.presentation.study.paper.PaperScreen
 
 /**
@@ -68,7 +71,12 @@ fun StudyNavHost(
                 )
             }
         ) {
-            LearningScreen(onBack = { /* 由外层处理 */ })
+            LearningScreen(
+                onBack = { /* 由外层处理 */ },
+                onOpenLesson = { lessonId ->
+                    navController.navigate(StudyDestinations.lessonDetail(lessonId))
+                }
+            )
         }
         
         // 考公考公！
@@ -87,11 +95,16 @@ fun StudyNavHost(
                 )
             }
         ) {
-            ExamScreen(onBack = { /* 由外层处理 */ })
+            ExamScreen(
+                onBack = { /* 由外层处理 */ },
+                onOpenPracticeSession = { bankId ->
+                    navController.navigate(StudyDestinations.practiceSession(bankId))
+                }
+            )
         }
         
-        // 未来扩展路由（占位）
-        // studyDetailRoutes(navController)
+        // 课程详情
+        studyDetailRoutes(navController)
     }
 }
 
@@ -106,6 +119,9 @@ private fun NavGraphBuilder.studyDetailRoutes(navController: NavHostController) 
     // 课程详情（占位）
     composable(
         route = StudyDestinations.LessonDetail,
+        arguments = listOf(
+            navArgument(StudyDestinations.Args.LessonId) { defaultValue = ""; nullable = false }
+        ),
         enterTransition = {
             slideIntoContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Left,
@@ -119,13 +135,19 @@ private fun NavGraphBuilder.studyDetailRoutes(navController: NavHostController) 
             )
         }
     ) { backStackEntry ->
-        val lessonId = backStackEntry.arguments?.getString(StudyDestinations.Args.LessonId)
-        // LessonDetailScreen(lessonId = lessonId, onBack = { navController.navigateUp() })
+        val lessonId = backStackEntry.arguments?.getString(StudyDestinations.Args.LessonId).orEmpty()
+        LessonDetailScreen(
+            lessonId = lessonId,
+            onBack = { navController.navigateUp() }
+        )
     }
     
     // 刷题会话（占位）
     composable(
         route = StudyDestinations.PracticeSession,
+        arguments = listOf(
+            navArgument(StudyDestinations.Args.BankId) { defaultValue = ""; nullable = false }
+        ),
         enterTransition = {
             slideIntoContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Left,
@@ -139,8 +161,8 @@ private fun NavGraphBuilder.studyDetailRoutes(navController: NavHostController) 
             )
         }
     ) { backStackEntry ->
-        val bankId = backStackEntry.arguments?.getString(StudyDestinations.Args.BankId)
-        // PracticeSessionScreen(bankId = bankId, onBack = { navController.navigateUp() })
+        PracticeSessionScreen(
+            onBack = { navController.navigateUp() }
+        )
     }
 }
-

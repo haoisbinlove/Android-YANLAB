@@ -28,6 +28,17 @@ interface StudyExamDao {
     
     @Query("SELECT * FROM study_question_banks WHERE id = :bankId")
     suspend fun getBankById(bankId: String): StudyQuestionBankEntity?
+
+    @Query("""
+        UPDATE study_question_banks 
+        SET completedQuestions = :completedQuestions, correctRate = :correctRate 
+        WHERE id = :bankId
+    """)
+    suspend fun updateBankProgress(
+        bankId: String,
+        completedQuestions: Int,
+        correctRate: Float
+    )
     
     // ========== 统计操作 ==========
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -36,4 +47,3 @@ interface StudyExamDao {
     @Query("SELECT * FROM study_exam_stats WHERE bankId = :bankId")
     suspend fun getStatsByBankId(bankId: String): StudyExamStatsEntity?
 }
-

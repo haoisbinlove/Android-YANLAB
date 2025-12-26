@@ -70,6 +70,41 @@ class ExamRepositoryImpl @Inject constructor(
     override suspend fun getExamStats(bankId: String): ExamStats? {
         return examDao.getStatsByBankId(bankId)?.toDomain()
     }
+
+    override suspend fun recordPracticeResult(bankId: String, isCorrect: Boolean) {
+        ensureDataImported()
+
+        val now = System.currentTimeMillis()
+        val bankEntity = examDao.getBankById(bankId) ?: return
+        val existingStats = examDao.getStatsByBankId(bankId)?.toDomain()
+
+        val currentCompleted = existingStats?.completedQuestions ?: 0
+        val currentCorrect = existingStats?.correctCount ?: 0
+        val currentWrong = existingStats?.wrongCount ?: 0
+
+        val nextCompleted = currentCompleted + 1
+        val nextCorrect = currentCorrect + if (isCorrect) 1 else 0
+        val nextWrong = currentWrong + if (isCorrect) 0 else 1
+        val nextRate = if (nextCompleted > 0) nextCorrect.toFloat() / nextCompleted else 0f
+
+        updateExamStats(
+            ExamStats(
+                bankId = bankId,
+                completedQuestions = nextCompleted,
+                correctCount = nextCorrect,
+                wrongCount = nextWrong,
+                correctRate = nextRate,
+                lastPracticeTime = now
+            )
+        )
+
+        val cappedCompleted = nextCompleted.coerceAtMost(bankEntity.totalQuestions)
+        examDao.updateBankProgress(
+            bankId = bankId,
+            completedQuestions = cappedCompleted,
+            correctRate = nextRate
+        )
+    }
     
     // ========== 打卡相关 ==========
     
@@ -152,4 +187,3 @@ class ExamRepositoryImpl @Inject constructor(
         return calendar.timeInMillis
     }
 }
-

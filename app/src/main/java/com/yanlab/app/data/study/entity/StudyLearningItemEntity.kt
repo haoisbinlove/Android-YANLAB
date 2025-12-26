@@ -22,6 +22,7 @@ data class StudyLearningItemEntity(
     val isFavorite: Boolean = false,
     val coverUrl: String = "",
     val totalDuration: Int = 0,  // 秒
-    val chapterCount: Int = 0
+    val chapterCount: Int = 0,
+    // 资源清单路径（assets 内，例如 study/resources/android-basic.json）
+    val resourceManifest: String? = null
 )
-

@@ -1,11 +1,8 @@
-package com.yanlab.app.presentation.study.paper
+﻿package com.yanlab.app.presentation.study.paper
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,397 +12,486 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.yanlab.app.R
-import com.yanlab.app.domain.study.model.PaperResource
-import com.yanlab.app.domain.study.model.ResourceType
+import com.yanlab.app.presentation.common.wallpaper.WallpaperBackground
+import com.yanlab.app.presentation.common.wallpaper.WallpaperViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/**
- * 论文我超爱 - 学术资源页面
- * 
- * 功能特点：
- * 1. 左上角：返回按钮
- * 2. 右上角：折叠资源导航菜单
- * 3. 点击资源：显示静态页面（Logo + 链接 + 提示文字）
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaperScreen(
     viewModel: PaperViewModel = hiltViewModel(),
+    wallpaperViewModel: WallpaperViewModel = hiltViewModel(),
     onBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
+    val wallpaperResId by wallpaperViewModel.wallpaperResId.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+    val lazyListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    
-    // 菜单展开状态
-    var menuExpanded by remember { mutableStateOf(false) }
-    
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = { Text("论文我超爱") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "返回"
-                        )
+
+    val catalogDisciplines = remember(uiState.selectedCatalog) {
+        JournalCatalogData.disciplinesFor(uiState.selectedCatalog)
+    }
+    val filteredDisciplines = remember(uiState.selectedCatalog, uiState.searchQuery) {
+        filterDisciplines(catalogDisciplines, uiState.searchQuery)
+    }
+
+    val selectedDiscipline = filteredDisciplines.firstOrNull { it.id == uiState.activeDisciplineId }
+
+    LaunchedEffect(filteredDisciplines, uiState.activeDisciplineId) {
+        if (uiState.activeDisciplineId != null && selectedDiscipline == null) {
+            viewModel.clearSelection()
+        }
+    }
+
+    WallpaperBackground(wallpaperResId = wallpaperResId, overlayAlpha = 0.45f) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            topBar = {
+                TopAppBar(
+                    title = { Text("论文我超爱") },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "返回")
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+            }
+        ) { padding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                state = lazyListState,
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    PaperHeaderSection(
+                        uiState = uiState,
+                        totalCount = filteredDisciplines.sumOf { it.totalCount },
+                        disciplines = filteredDisciplines,
+                        onCatalogSelected = viewModel::onCatalogSelected,
+                        onSearchQueryChange = viewModel::onSearchQueryChange,
+                        onDisciplineClick = { id -> viewModel.onDisciplineSelected(id) }
+                    )
+                }
+
+                when {
+                    filteredDisciplines.isEmpty() -> {
+                    item {
+                        EmptyResult(uiState.searchQuery)
                     }
-                },
-                actions = {
-                    // 右上角菜单按钮
-                    Box {
-                        IconButton(onClick = { menuExpanded = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "资源导航"
+                }
+                    selectedDiscipline == null -> {
+                        item {
+                            SelectDisciplinePlaceholder()
+                        }
+                    }
+                    else -> {
+                        item {
+                            DisciplineHeader(
+                                discipline = selectedDiscipline,
+                                isActive = true
                             )
                         }
-                        
-                        // 下拉菜单显示资源导航
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false },
-                            modifier = Modifier
-                                .heightIn(max = 500.dp) // 限制最大高度
-                                .width(280.dp) // 设置菜单宽度
-                        ) {
-                            // 构建扁平化列表
-                            val flattenedList = remember(uiState.paperResources, uiState.expandedGroups) {
-                                buildFlattenedList(uiState.paperResources, uiState.expandedGroups)
-                            }
-                            
-                            // 渲染菜单项
-                            flattenedList.forEach { (resource, level) ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Spacer(modifier = Modifier.width((level * 16).dp))
-                                            
-                                            Icon(
-                                                imageVector = if (resource.type == ResourceType.GROUP) {
-                                                    if (resource.id in uiState.expandedGroups) Icons.Default.ExpandMore else Icons.Default.ChevronRight
-                                                } else {
-                                                    Icons.Default.Link
-                                                },
-                                                contentDescription = null,
-                                                modifier = Modifier.size(20.dp),
-                                                tint = if (resource.id == uiState.selectedResource?.id) {
-                                                    MaterialTheme.colorScheme.primary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                }
-                                            )
-                                            
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            
-                                            Text(
-                                                text = resource.title,
-                                                style = if (resource.type == ResourceType.GROUP) {
-                                                    MaterialTheme.typography.titleSmall
-                                                } else {
-                                                    MaterialTheme.typography.bodyMedium
-                                                },
-                                                color = if (resource.id == uiState.selectedResource?.id) {
-                                                    MaterialTheme.colorScheme.primary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurface
-                                                }
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        if (resource.type == ResourceType.GROUP) {
-                                            viewModel.toggleGroup(resource.id)
-                                        } else {
-                                            viewModel.selectResource(resource)
-                                            menuExpanded = false
-                                        }
-                                    }
-                                )
-                            }
+                        items(
+                            items = selectedDiscipline.levels,
+                            key = { selectedDiscipline.id + it.tier.name }
+                        ) { level ->
+                            JournalLevelCard(
+                                disciplineName = selectedDiscipline.shortLabel,
+                                level = level,
+                                onCopy = { url ->
+                                    clipboardManager.setText(AnnotatedString(url))
+                                    scope.launch { snackbarHostState.showSnackbar("链接已复制") }
+                                },
+                                onOpen = { url -> openBrowser(context, url, snackbarHostState, scope) }
+                            )
+                        }
+                        item {
+                            PaperTipCard()
                         }
                     }
-                }
-            )
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            if (uiState.selectedResource != null) {
-                // 显示静态资源详情页
-                ResourceDetailPage(
-                    resource = uiState.selectedResource!!,
-                    onCopyLink = { link ->
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("资源链接", link)
-                        clipboard.setPrimaryClip(clip)
-                        
-                        scope.launch {
-                            snackbarHostState.showSnackbar("链接已复制到剪贴板")
-                        }
-                    }
-                )
-            } else {
-                // 未选择资源时显示提示
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Description,
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.outline
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "点击右上角菜单选择资源",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }
     }
 }
 
-/**
- * 构建扁平化的资源列表
- */
-private fun buildFlattenedList(
-    resources: List<PaperResource>,
-    expandedGroups: Set<String>,
-    parentId: String? = null,
-    level: Int = 0
-): List<Pair<PaperResource, Int>> {
-    val result = mutableListOf<Pair<PaperResource, Int>>()
-    
-    resources.filter { it.parentId == parentId }.forEach { resource ->
-        // 添加当前资源
-        result.add(resource to level)
-        
-        // 如果是展开的分组，递归添加子项
-        if (resource.type == ResourceType.GROUP && resource.id in expandedGroups) {
-            result.addAll(buildFlattenedList(resources, expandedGroups, resource.id, level + 1))
-        }
-    }
-    
-    return result
-}
-
-/**
- * 资源详情静态页面
- * 
- * 显示：Logo + 链接 + 提示文字
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ResourceDetailPage(
-    resource: PaperResource,
-    onCopyLink: (String) -> Unit
+private fun PaperHeaderSection(
+    uiState: PaperUiState,
+    totalCount: Int,
+    disciplines: List<JournalDiscipline>,
+    onCatalogSelected: (JournalCatalogType) -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onDisciplineClick: (String?) -> Unit
 ) {
-    val scrollState = rememberScrollState()
-    
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
-    ) {
-        Spacer(modifier = Modifier.height(32.dp))
-        // Logo 卡片
-        Card(
-            modifier = Modifier
-                .size(120.dp),
-            shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            tonalElevation = 2.dp
         ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Description,
-                    contentDescription = "资源图标",
-                    modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(text = "CCF 精选期刊", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(8.dp))
+                val subtitle = if (uiState.selectedCatalog == JournalCatalogType.INTERNATIONAL) {
+                    "覆盖 ${disciplines.size} 个学科，共 $totalCount 本国际 A/B 类期刊"
+                } else {
+                    "收录 ${disciplines.size} 个中文推荐刊，助力国内投稿"
+                }
+                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        // 资源标题
-        Text(
-            text = resource.title,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
-        )
-        
-        Spacer(modifier = Modifier.height(32.dp))
-        
-        // 链接卡片
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CatalogToggleChip(
+                label = "国际期刊",
+                selected = uiState.selectedCatalog == JournalCatalogType.INTERNATIONAL,
+                onClick = { onCatalogSelected(JournalCatalogType.INTERNATIONAL) }
             )
+            CatalogToggleChip(
+                label = "中文期刊",
+                selected = uiState.selectedCatalog == JournalCatalogType.CHINESE,
+                onClick = { onCatalogSelected(JournalCatalogType.CHINESE) }
+            )
+        }
+
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = uiState.searchQuery,
+            onValueChange = onSearchQueryChange,
+            placeholder = { Text("搜索期刊简称、全称或出版社") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailingIcon = {
+                if (uiState.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { onSearchQueryChange("") }) {
+                        Icon(Icons.Default.Clear, contentDescription = "清除搜索")
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(20.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent
+            )
+        )
+
+        if (disciplines.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(disciplines, key = { it.id }) { discipline ->
+                    FilterChip(
+                        selected = uiState.activeDisciplineId == discipline.id,
+                        onClick = {
+                            if (uiState.activeDisciplineId == discipline.id) {
+                                onDisciplineClick(null)
+                            } else {
+                                onDisciplineClick(discipline.id)
+                            }
+                        },
+                        label = { Text(discipline.shortLabel) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun CatalogToggleChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
+    }
+}
+
+@Composable
+private fun DisciplineHeader(discipline: JournalDiscipline, isActive: Boolean) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = if (isActive) 0.85f else 0.65f)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Link,
-                        contentDescription = "链接",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    
-                    Spacer(modifier = Modifier.width(8.dp))
-                    
-                    Text(
-                        text = "资源链接",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            Text(text = discipline.emoji, style = MaterialTheme.typography.headlineSmall)
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = discipline.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                val aCount = discipline.levels.firstOrNull { it.tier == JournalTier.A }?.entries?.size ?: 0
+                val bCount = discipline.levels.firstOrNull { it.tier == JournalTier.B }?.entries?.size ?: 0
+                val extra = discipline.levels.firstOrNull { it.tier == JournalTier.RECOMMENDED }?.entries?.size ?: 0
+                val summary = buildString {
+                    if (aCount > 0) append("A类 $aCount ")
+                    if (bCount > 0) append("· B类 $bCount ")
+                    if (extra > 0) append("· 推荐 $extra")
+                }.trim().trimStart('·')
+                if (summary.isNotBlank()) {
+                    Text(text = summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                // 链接文本
+            }
+        }
+    }
+}
+
+@Composable
+private fun JournalLevelCard(
+    disciplineName: String,
+    level: JournalLevel,
+    onCopy: (String) -> Unit,
+    onOpen: (String) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface
+                    shape = CircleShape,
+                    color = when (level.tier) {
+                        JournalTier.A -> MaterialTheme.colorScheme.primaryContainer
+                        JournalTier.B -> MaterialTheme.colorScheme.secondaryContainer
+                        JournalTier.RECOMMENDED -> MaterialTheme.colorScheme.tertiaryContainer
+                    }
                 ) {
                     Text(
-                        text = resource.url,
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        text = level.title,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                        color = when (level.tier) {
+                            JournalTier.A -> MaterialTheme.colorScheme.onPrimaryContainer
+                            JournalTier.B -> MaterialTheme.colorScheme.onSecondaryContainer
+                            JournalTier.RECOMMENDED -> MaterialTheme.colorScheme.onTertiaryContainer
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
-                
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                // 复制按钮
-                TextButton(
-                    onClick = { onCopyLink(resource.url) },
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ContentCopy,
-                        contentDescription = "复制",
-                        modifier = Modifier.size(18.dp)
-                    )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(text = "${level.entries.size} 本", style = MaterialTheme.typography.bodyMedium)
+            }
+
+            level.entries.forEach { entry ->
+                JournalEntryCard(disciplineName = disciplineName, level = level.tier, entry = entry, onCopy = onCopy, onOpen = onOpen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun JournalEntryCard(
+    disciplineName: String,
+    level: JournalTier,
+    entry: JournalEntry,
+    onCopy: (String) -> Unit,
+    onOpen: (String) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        tonalElevation = 2.dp,
+        color = MaterialTheme.colorScheme.background.copy(alpha = 0.95f)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = entry.shortName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "${disciplineName} · ${level.label}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(text = entry.fullName, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(text = entry.publisher, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { onCopy(entry.url) }) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = "复制链接", modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("复制链接")
                 }
+                TextButton(onClick = { onOpen(entry.url) }) {
+                    Icon(Icons.Default.OpenInNew, contentDescription = "浏览器打开", modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("浏览器打开")
+                }
             }
         }
-        
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        // 提示文字
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-            )
+    }
+}
+
+@Composable
+private fun PaperTipCard() {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.9f))
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "💡",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
-                
-                Text(
-                    text = "为了您能更好更方便地使用服务，请您复制链接到浏览器中打开（害羞）",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    textAlign = TextAlign.Start
-                )
-            }
+            Text(text = "💡", style = MaterialTheme.typography.headlineSmall)
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = "为了获得更佳体验，请复制链接并在浏览器中打开。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
         }
-        
-        // 底部留白，确保内容可以完整滚动
-        Spacer(modifier = Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun SelectDisciplinePlaceholder() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(text = "🗂️", style = MaterialTheme.typography.displaySmall)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "请选择上方目录以查看期刊详情",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun EmptyResult(keyword: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(text = "😿", style = MaterialTheme.typography.displayMedium)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(text = "没有找到 \"$keyword\" 相关期刊", style = MaterialTheme.typography.bodyLarge)
+        Text(text = "换个关键词试试吧~", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private fun filterDisciplines(
+    disciplines: List<JournalDiscipline>,
+    query: String
+): List<JournalDiscipline> {
+    if (query.isBlank()) return disciplines
+    val keyword = query.trim().lowercase()
+    return disciplines.mapNotNull { discipline ->
+        val filteredLevels = discipline.levels.mapNotNull { level ->
+            val entries = level.entries.filter { entry ->
+                listOf(entry.shortName, entry.fullName, entry.publisher).any { field ->
+                    field.lowercase().contains(keyword)
+                }
+            }
+            if (entries.isEmpty()) null else level.copy(entries = entries)
+        }
+        if (filteredLevels.isEmpty()) null else discipline.copy(levels = filteredLevels)
+    }
+}
+
+private fun openBrowser(
+    context: Context,
+    url: String,
+    snackbarHostState: SnackbarHostState,
+    scope: CoroutineScope
+) {
+    runCatching {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        context.startActivity(intent)
+    }.onFailure {
+        scope.launch { snackbarHostState.showSnackbar("无法打开链接，请检查浏览器设置") }
     }
 }

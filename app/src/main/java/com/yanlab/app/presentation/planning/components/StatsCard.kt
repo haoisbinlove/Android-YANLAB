@@ -698,8 +698,9 @@ fun TodayStatsSection(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "今日统计",
-            style = MaterialTheme.typography.titleLarge
+            text = "📊 今日统计",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
         )
         val statItems = listOf(
             TodayStatDisplay(
@@ -731,14 +732,15 @@ fun TodayStatsSection(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 statItems.forEachIndexed { index, item ->
+                    val weight = if (index == 1) 1.4f else 1f
                     TodayStatItem(
                         title = item.topLabel,
                         value = item.value,
                         description = item.bottomLabel,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(weight)
                     )
                     if (index < statItems.lastIndex) {
                         VerticalDivider(

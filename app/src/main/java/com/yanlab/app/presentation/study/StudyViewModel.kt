@@ -2,6 +2,7 @@ package com.yanlab.app.presentation.study
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yanlab.app.domain.planning.repository.PlanningRepository
 import com.yanlab.app.domain.study.repository.ExamRepository
 import com.yanlab.app.domain.study.repository.LearningRepository
 import com.yanlab.app.domain.study.repository.StudyPaperRepository
@@ -23,6 +24,7 @@ class StudyViewModel @Inject constructor(
     private val paperRepository: StudyPaperRepository,
     private val learningRepository: LearningRepository,
     private val examRepository: ExamRepository,
+    private val planningRepository: PlanningRepository,
     getPaperResourcesUseCase: GetPaperResourcesUseCase
 ) : ViewModel() {
     
@@ -51,9 +53,17 @@ class StudyViewModel @Inject constructor(
                 combine(
                     paperRepository.getPaperResources(),
                     learningRepository.getAllLearningItems(),
-                    examRepository.getAllQuestionBanks()
-                ) { papers, learning, exams ->
-                    Triple(papers, learning, exams)
+                    examRepository.getAllQuestionBanks(),
+                    planningRepository.observeTodayPlans(),
+                    planningRepository.observeTodayProgress()
+                ) { papers, learning, exams, todayPlans, todayProgress ->
+                    TodayCombinedData(
+                        papers = papers,
+                        learning = learning,
+                        exams = exams,
+                        todayPlans = todayPlans,
+                        todayProgress = todayProgress
+                    )
                 }.catch { e ->
                     Timber.e(e, "Failed to load study data")
                     _uiState.update { 
@@ -62,33 +72,47 @@ class StudyViewModel @Inject constructor(
                             error = "数据加载失败: ${e.message}"
                         ) 
                     }
-                }.collect { (papers, learning, exams) ->
+                }.collect { combined ->
                     // 计算统计数据
-                    val completedCount = learning.count { it.progress >= 1.0f }
-                    val totalQuestions = exams.sumOf { it.totalQuestions }
+                    val completedCount = combined.learning.count { it.progress >= 1.0f }
+                    val totalQuestions = combined.exams.sumOf { it.totalQuestions }
                     
                     // 获取连续打卡天数
                     val checkInDays = examRepository.getConsecutiveCheckInDays()
+
+                    val todayPlanIds = combined.todayPlans.map { it.id }.toSet()
+                    val progressForTodayPlans = combined.todayProgress.filter { it.planId in todayPlanIds }
+
+                    val todayTotalPlans = combined.todayPlans.size
+                    val todayCompletedPlans = progressForTodayPlans.count {
+                        it.status == com.yanlab.app.domain.planning.model.PlanDailyStatus.COMPLETED
+                    }
+                    val todayFocusedMinutes = progressForTodayPlans.sumOf { it.actualFocusMinutes }
+                    val todayTargetMinutes = combined.todayPlans.sumOf { it.targetFocusMinutes }
                     
                     _uiState.update {
                         StudyUiState(
                             isLoading = false,
-                            paperResources = papers,
-                            learningItems = learning,
-                            questionBanks = exams,
-                            totalCourses = learning.size,
+                            paperResources = combined.papers,
+                            learningItems = combined.learning,
+                            questionBanks = combined.exams,
+                            totalCourses = combined.learning.size,
                             completedCourses = completedCount,
                             totalQuestions = totalQuestions,
-                            consecutiveCheckInDays = checkInDays
+                            consecutiveCheckInDays = checkInDays,
+                            todayTotalPlans = todayTotalPlans,
+                            todayCompletedPlans = todayCompletedPlans,
+                            todayFocusedMinutes = todayFocusedMinutes,
+                            todayTargetMinutes = todayTargetMinutes
                         )
                     }
                     
                     // 验收日志
                     Timber.d("✅ Phase 1 验收成功：")
-                    Timber.d("  - 论文资源数量: ${papers.size}")
-                    Timber.d("  - 学习项目数量: ${learning.size}")
-                    Timber.d("  - 题库数量: ${exams.size}")
-                    Timber.d("  - 完成课程: $completedCount / ${learning.size}")
+                    Timber.d("  - 论文资源数量: ${combined.papers.size}")
+                    Timber.d("  - 学习项目数量: ${combined.learning.size}")
+                    Timber.d("  - 题库数量: ${combined.exams.size}")
+                    Timber.d("  - 完成课程: $completedCount / ${combined.learning.size}")
                     Timber.d("  - 总题目数: $totalQuestions")
                     Timber.d("  - 连续打卡: $checkInDays 天")
                 }
@@ -112,3 +136,10 @@ class StudyViewModel @Inject constructor(
     }
 }
 
+private data class TodayCombinedData(
+    val papers: List<com.yanlab.app.domain.study.model.PaperResource>,
+    val learning: List<com.yanlab.app.domain.study.model.LearningItem>,
+    val exams: List<com.yanlab.app.domain.study.model.QuestionBank>,
+    val todayPlans: List<com.yanlab.app.domain.planning.model.PlanItem>,
+    val todayProgress: List<com.yanlab.app.domain.planning.model.PlanProgress>
+)

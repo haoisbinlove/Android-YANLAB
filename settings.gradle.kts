@@ -35,3 +35,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "YANLAB"
 include(":app")
+// 需要改后端时，在本地修改 moodwall-server，再解冻这个注释
+//include(":moodwall-server")

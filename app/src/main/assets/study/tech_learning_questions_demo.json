@@ -1,0 +1,181 @@
+{
+  "banks": [
+    {
+      "bankId": "kotlin-practice-1",
+      "questions": [
+        {
+          "id": "kotlin-practice-1-q1",
+          "stem": "【Kotlin 基础】在 Kotlin 中，下列关于变量声明的说法正确的是：",
+          "options": [
+            "val 声明的变量可以在之后重新赋值，var 不可以",
+            "val 声明的是只读引用（不可重新赋值），var 可以重新赋值",
+            "val/var 仅影响可空性，与是否可重新赋值无关",
+            "val/var 仅影响类型推断，与是否可重新赋值无关"
+          ],
+          "correctIndex": 1,
+          "explanation": "val 是只读引用（read-only），不能对同一引用重新赋值；var 才能重新赋值。",
+          "source": "https://kotlinlang.org/docs/basic-syntax.html#variables"
+        },
+        {
+          "id": "kotlin-practice-1-q2",
+          "stem": "【Kotlin 基础】Kotlin 的 when 在作为“表达式”使用时，通常需要满足什么条件才能保证返回值？",
+          "options": [
+            "必须写 break",
+            "必须包含 else 分支，或覆盖所有可能分支",
+            "只能用于 Int，不能用于 String",
+            "只能用于枚举，不能用于普通类型"
+          ],
+          "correctIndex": 1,
+          "explanation": "when 作为表达式需要“穷尽”（exhaustive）：要么覆盖所有可能情况，要么提供 else。",
+          "source": "https://kotlinlang.org/docs/control-flow.html#when-expressions-and-statements"
+        },
+        {
+          "id": "kotlin-practice-1-q3",
+          "stem": "【Kotlin 基础】表达式 `val name = user?.nickname ?: \"匿名\"` 的含义是：",
+          "options": [
+            "如果 user 不为 null，则 name 为 user.nickname，否则为“匿名”",
+            "如果 user.nickname 不为 null，则 name 为 user，否则为“匿名”",
+            "如果 user 为 null，则抛出异常",
+            "无论 user 是否为 null，name 都为 user.nickname"
+          ],
+          "correctIndex": 0,
+          "explanation": "安全调用 `?.`：user 为 null 时结果为 null；Elvis `?:`：左侧为 null 时取右侧默认值。",
+          "source": "https://kotlinlang.org/docs/null-safety.html"
+        }
+      ]
+    },
+    {
+      "bankId": "compose-ui-practice",
+      "questions": [
+        {
+          "id": "compose-ui-practice-q1",
+          "stem": "【Jetpack Compose】关于 State 与重组（recomposition），下列说法正确的是：",
+          "options": [
+            "只有调用 setContent 才会触发重组",
+            "读取 state 的 Composable 在 state 变化时会重新执行（重组）",
+            "重组会销毁并重建整个 Activity",
+            "重组只会发生在应用启动时"
+          ],
+          "correctIndex": 1,
+          "explanation": "Compose 会跟踪 state 的读取关系；当 state 更新时，依赖它的 Composable 会被重组。",
+          "source": "https://developer.android.com/jetpack/compose/state"
+        },
+        {
+          "id": "compose-ui-practice-q2",
+          "stem": "【Jetpack Compose】`rememberSaveable` 与 `remember` 的主要区别是：",
+          "options": [
+            "rememberSaveable 会自动做网络请求缓存，remember 不会",
+            "rememberSaveable 可在配置变更/进程重建后尝试恢复状态，remember 只在当前组合中保留",
+            "rememberSaveable 只能保存 Int，remember 可以保存任意类型",
+            "rememberSaveable 会禁用重组"
+          ],
+          "correctIndex": 1,
+          "explanation": "rememberSaveable 会把可保存的状态交给 SavedStateRegistry，尽量在配置变更/进程重建后恢复。",
+          "source": "https://developer.android.com/jetpack/compose/state#restoring-state"
+        },
+        {
+          "id": "compose-ui-practice-q3",
+          "stem": "【Jetpack Compose】关于 `LaunchedEffect(key)` 的 key，正确理解是：",
+          "options": [
+            "key 变化时会取消上一次协程并重新启动",
+            "key 变化不会影响已启动的协程",
+            "key 必须是 String，否则编译失败",
+            "LaunchedEffect 只能在 Activity 中使用"
+          ],
+          "correctIndex": 0,
+          "explanation": "LaunchedEffect 以 key 作为生命周期标识：key 变化会触发重新启动 effect（先取消再启动）。",
+          "source": "https://developer.android.com/jetpack/compose/side-effects#launchedeffect"
+        }
+      ]
+    },
+    {
+      "bankId": "android-interview-exam",
+      "questions": [
+        {
+          "id": "android-interview-exam-q1",
+          "stem": "【Android 面试】屏幕旋转导致 Activity 重建时，旧 Activity 与新 Activity 的生命周期回调顺序通常是：",
+          "options": [
+            "旧：onPause → onStop → onDestroy；新：onCreate → onStart → onResume",
+            "旧：onDestroy → onStop → onPause；新：onResume → onStart → onCreate",
+            "旧：onResume → onPause；新：onCreate",
+            "不会触发任何生命周期回调"
+          ],
+          "correctIndex": 0,
+          "explanation": "配置变更常见流程是旧 Activity 进入停止与销毁，新 Activity 再创建并恢复到前台。",
+          "source": "https://developer.android.com/guide/components/activities/activity-lifecycle"
+        },
+        {
+          "id": "android-interview-exam-q2",
+          "stem": "【Android 面试】ViewModel 的核心价值更接近于：",
+          "options": [
+            "替代数据库持久化一切数据",
+            "在配置变更（如旋转）时保留并管理界面相关状态",
+            "用来执行所有网络请求并自动重试",
+            "强制在主线程执行耗时任务"
+          ],
+          "correctIndex": 1,
+          "explanation": "ViewModel 以界面生命周期为边界，适合保存 UI 状态并避免配置变更导致的数据丢失。",
+          "source": "https://developer.android.com/topic/libraries/architecture/viewmodel"
+        },
+        {
+          "id": "android-interview-exam-q3",
+          "stem": "【Kotlin 协程】关于 `async` 与 `launch` 的区别，下列说法正确的是：",
+          "options": [
+            "launch 会返回 Deferred<T>，async 不会",
+            "async 用于返回结果（Deferred），launch 用于启动不返回值的协程（Job）",
+            "async 只能在主线程使用，launch 只能在 IO 线程使用",
+            "二者完全等价，只是名字不同"
+          ],
+          "correctIndex": 1,
+          "explanation": "async 返回 Deferred，可 await 获取结果；launch 返回 Job，适合 fire-and-forget。",
+          "source": "https://kotlinlang.org/docs/coroutines-basics.html#async"
+        }
+      ]
+    },
+    {
+      "bankId": "kotlin-advanced-exam",
+      "questions": [
+        {
+          "id": "kotlin-advanced-exam-q1",
+          "stem": "【Kotlin 高级】关于 inline 与 reified，正确的是：",
+          "options": [
+            "reified 只能用于普通函数，不能用于 inline",
+            "reified 只能用于 inline 函数的泛型参数，以便在运行时访问类型信息",
+            "inline 会强制关闭 JVM 优化，因此不建议使用",
+            "reified 只在 Android 上可用，JVM 不支持"
+          ],
+          "correctIndex": 1,
+          "explanation": "reified 依赖 inline 展开，让泛型类型在调用点“具体化”，从而可在运行时使用类型参数。",
+          "source": "https://kotlinlang.org/docs/inline-functions.html#reified-type-parameters"
+        },
+        {
+          "id": "kotlin-advanced-exam-q2",
+          "stem": "【Kotlin 高级】sealed class 的典型用途更偏向于：",
+          "options": [
+            "表示可扩展的开放继承层次（任何模块都可继承）",
+            "表示受限的类型层次，用于 when 穷尽分支检查",
+            "替代所有接口（interface）",
+            "实现运行时动态代理"
+          ],
+          "correctIndex": 1,
+          "explanation": "sealed class 限制继承范围，配合 when 更容易写出穷尽分支（exhaustive）。",
+          "source": "https://kotlinlang.org/docs/sealed-classes.html"
+        },
+        {
+          "id": "kotlin-advanced-exam-q3",
+          "stem": "【Kotlin 协程】suspend 函数的关键特征是：",
+          "options": [
+            "一定会新开线程执行",
+            "可以在不阻塞线程的情况下挂起并在之后恢复执行",
+            "只能在 Java 中调用，Kotlin 不能",
+            "只能返回 Unit，不能返回值"
+          ],
+          "correctIndex": 1,
+          "explanation": "suspend 表示可挂起：不会阻塞线程，协程可以在挂起点让出执行并在后续恢复。",
+          "source": "https://kotlinlang.org/docs/coroutines-basics.html#suspending-functions"
+        }
+      ]
+    }
+  ]
+}
+

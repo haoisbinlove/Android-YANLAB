@@ -36,7 +36,9 @@ data class LearningItemDto(
     val isFavorite: Boolean = false,
     val coverUrl: String = "",
     val totalDuration: Int = 0,
-    val chapterCount: Int = 0
+    val chapterCount: Int = 0,
+    // 可选：课程资源清单（随 APK 打包的章节/视频列表），例如 "study/resources/android-basic.json"
+    val resourceManifest: String? = null
 )
 
 @Serializable
@@ -64,3 +66,24 @@ data class ExamBanksWrapper(
     val examBanks: List<QuestionBankDto>
 )
 
+// ========== 示例题目（刷题演示） ==========
+@Serializable
+data class PracticeQuestionDto(
+    val id: String,
+    val stem: String,
+    val options: List<String>,
+    val correctIndex: Int,
+    val explanation: String = "",
+    val source: String = "示例题（自编）"
+)
+
+@Serializable
+data class PracticeQuestionSetDto(
+    val bankId: String,
+    val questions: List<PracticeQuestionDto>
+)
+
+@Serializable
+data class ExamQuestionsWrapper(
+    val banks: List<PracticeQuestionSetDto>
+)

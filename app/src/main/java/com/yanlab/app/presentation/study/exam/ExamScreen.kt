@@ -1,159 +1,215 @@
 package com.yanlab.app.presentation.study.exam
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.yanlab.app.presentation.study.exam.components.*
+import com.yanlab.app.domain.study.model.ExamType
+import com.yanlab.app.presentation.common.wallpaper.WallpaperBackground
+import com.yanlab.app.presentation.common.wallpaper.WallpaperViewModel
+import com.yanlab.app.presentation.study.exam.components.CheckInCalendar
+import com.yanlab.app.presentation.study.exam.components.CheckInStreakBadge
+import com.yanlab.app.presentation.study.exam.components.ExamTypeSwitcher
+import com.yanlab.app.presentation.study.exam.components.QuestionBankCard
 
 /**
- * 考公考公！- 主屏幕
- * 
- * 显示题库列表、打卡功能
+ * 考公考公主界面，加入壁纸背景以统一视觉。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExamScreen(
     viewModel: ExamViewModel = hiltViewModel(),
-    onBack: () -> Unit = {}
+    wallpaperViewModel: WallpaperViewModel = hiltViewModel(),
+    onBack: () -> Unit = {},
+    onOpenPracticeSession: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val wallpaperResId by wallpaperViewModel.wallpaperResId.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    
-    // 显示 Snackbar
+
     LaunchedEffect(uiState.snackbarMessage) {
         uiState.snackbarMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             viewModel.clearSnackbarMessage()
         }
     }
-    
-    // 打卡对话框
+
     if (uiState.showCheckInDialog) {
         CheckInDialog(
             onDismiss = viewModel::dismissCheckInDialog,
-            onConfirm = { questionCount, duration ->
-                viewModel.checkIn(questionCount, duration)
+            onConfirm = { count, duration ->
+                viewModel.checkIn(count, duration)
             }
         )
     }
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("考公考公！") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "返回")
-                    }
-                }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
-            when {
-                uiState.isLoading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
+
+    WallpaperBackground(
+        wallpaperResId = wallpaperResId,
+        overlayAlpha = 0.45f
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    title = { Text("考公考公") },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "返回")
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                        actionIconContentColor = MaterialTheme.colorScheme.onSurface
                     )
-                }
-                
-                uiState.error != null -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "❌ ${uiState.error}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error
+                )
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground
+        ) { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                when {
+                    uiState.isLoading -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.Center)
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = viewModel::refresh) {
-                            Text("重试")
+                    }
+
+                    uiState.error != null -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "加载失败：${uiState.error}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(onClick = viewModel::refresh) {
+                                Text("重试")
+                            }
                         }
                     }
-                }
-                
-                else -> {
-                    ExamContent(
-                        uiState = uiState,
-                        onSelectType = viewModel::selectExamType,
-                        onCheckIn = viewModel::showCheckInDialog,
-                        onBankClick = { /* TODO: 导航到刷题页面 */ }
-                    )
-                }
-            }
+
+                    else -> {
+                         ExamContent(
+                             uiState = uiState,
+                             onSelectType = viewModel::selectExamType,
+                             onCheckIn = viewModel::showCheckInDialog,
+                            onBankClick = onOpenPracticeSession
+                         )
+                     }
+                 }
+             }
         }
     }
 }
 
-/**
- * 考试内容区域
- */
 @Composable
 private fun ExamContent(
     uiState: ExamUiState,
-    onSelectType: (com.yanlab.app.domain.study.model.ExamType) -> Unit,
+    onSelectType: (ExamType) -> Unit,
     onCheckIn: () -> Unit,
     onBankClick: (String) -> Unit
 ) {
+    var showCheckInCalendar by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(uiState.hasCheckedInToday) {
+        showCheckInCalendar = false
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 考试类型切换器
         item {
             ExamTypeSwitcher(
                 selectedType = uiState.selectedType,
                 onSelectType = onSelectType
             )
         }
-        
-        // 连续打卡徽章
+
         item {
             CheckInStreakBadge(
                 consecutiveDays = uiState.consecutiveDays,
                 hasCheckedToday = uiState.hasCheckedInToday,
-                onCheckIn = onCheckIn
+                onCheckIn = onCheckIn,
+                onCheckedBadgeClick = { showCheckInCalendar = !showCheckInCalendar }
             )
         }
-        
-        // 打卡日历
-        if (uiState.checkInRecords.isNotEmpty()) {
+
+        if (uiState.hasCheckedInToday && showCheckInCalendar) {
             item {
                 CheckInCalendar(
                     checkInRecords = uiState.checkInRecords
                 )
             }
         }
-        
-        // 统计信息
+
         item {
             ExamStatsCard(uiState)
         }
-        
-        // 题库列表标题
+
         item {
             Text(
                 text = "${uiState.selectedType.displayName}题库",
                 style = MaterialTheme.typography.titleLarge
             )
         }
-        
-        // 题库列表
+
         if (uiState.filteredBanks.isEmpty()) {
             item {
                 EmptyBanksState()
@@ -172,9 +228,6 @@ private fun ExamContent(
     }
 }
 
-/**
- * 统计信息卡片
- */
 @Composable
 private fun ExamStatsCard(uiState: ExamUiState) {
     Card(
@@ -194,29 +247,29 @@ private fun ExamStatsCard(uiState: ExamUiState) {
                 value = "${uiState.totalBanks}",
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
-            
+
             Divider(
                 modifier = Modifier
                     .width(1.dp)
                     .height(40.dp),
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.3f)
             )
-            
+
             StatItem(
                 label = "题目总数",
                 value = "${uiState.totalQuestions}",
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
-            
+
             Divider(
                 modifier = Modifier
                     .width(1.dp)
                     .height(40.dp),
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.3f)
             )
-            
+
             StatItem(
-                label = "打卡天数",
+                label = "累计打卡",
                 value = "${uiState.totalCheckInDays}",
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
@@ -224,14 +277,9 @@ private fun ExamStatsCard(uiState: ExamUiState) {
     }
 }
 
-/**
- * 统计项
- */
 @Composable
-private fun StatItem(label: String, value: String, color: androidx.compose.ui.graphics.Color) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+private fun StatItem(label: String, value: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge,
@@ -245,9 +293,6 @@ private fun StatItem(label: String, value: String, color: androidx.compose.ui.gr
     }
 }
 
-/**
- * 空状态
- */
 @Composable
 private fun EmptyBanksState() {
     Column(
@@ -269,17 +314,14 @@ private fun EmptyBanksState() {
     }
 }
 
-/**
- * 打卡对话框
- */
 @Composable
 private fun CheckInDialog(
     onDismiss: () -> Unit,
-    onConfirm: (questionCount: Int, duration: Int) -> Unit
+    onConfirm: (questionCount: Int, durationMinutes: Int) -> Unit
 ) {
     var questionCount by remember { mutableStateOf("0") }
     var duration by remember { mutableStateOf("0") }
-    
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("今日打卡") },
@@ -294,7 +336,7 @@ private fun CheckInDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                
+
                 OutlinedTextField(
                     value = duration,
                     onValueChange = { duration = it },
@@ -308,8 +350,8 @@ private fun CheckInDialog(
             TextButton(
                 onClick = {
                     val count = questionCount.toIntOrNull() ?: 0
-                    val time = (duration.toIntOrNull() ?: 0) * 60  // 转换为秒
-                    onConfirm(count, time)
+                    val minutes = duration.toIntOrNull() ?: 0
+                    onConfirm(count, minutes * 60)
                 }
             ) {
                 Text("确定")
@@ -322,4 +364,3 @@ private fun CheckInDialog(
         }
     )
 }
-

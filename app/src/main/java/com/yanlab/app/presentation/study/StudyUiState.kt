@@ -26,6 +26,11 @@ data class StudyUiState(
     val totalCourses: Int = 0,
     val completedCourses: Int = 0,
     val totalQuestions: Int = 0,
-    val consecutiveCheckInDays: Int = 0
-)
+    val consecutiveCheckInDays: Int = 0,
 
+    // 今日学习进度（来自今日计划）
+    val todayTotalPlans: Int = 0,
+    val todayCompletedPlans: Int = 0,
+    val todayFocusedMinutes: Int = 0,
+    val todayTargetMinutes: Int = 0
+)

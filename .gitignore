@@ -13,3 +13,56 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Kotlin/Gradle local caches & logs
+.kotlin/
+**/.kotlin/
+*.log
+*.hprof
+tmp_*
+
+# Build outputs (Android)
+*.apk
+*.aab
+*.ap_
+*.aar
+
+# ---- Sensitive / secrets (DO NOT COMMIT) ----
+# Common env/secret files
+.env
+.env.*
+*.env
+secrets.properties
+secrets*.properties
+apikeys.properties
+keys.properties
+
+# Local Gradle overrides for secrets
+gradle.properties.local
+gradle-local.properties
+**/gradle.properties.local
+**/gradle-local.properties
+
+# Android signing keys / configs
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+keystore.properties
+signing.properties
+
+# Third-party service configs that may contain keys
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Service accounts / private keys / certificates
+**/*service-account*.json
+**/*service_account*.json
+**/firebase-adminsdk*.json
+**/*private_key*.json
+*.pem
+*.key
+*.crt
+*.cer
+*.der

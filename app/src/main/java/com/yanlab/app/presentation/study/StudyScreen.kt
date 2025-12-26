@@ -1,13 +1,8 @@
 package com.yanlab.app.presentation.study
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Article
@@ -18,16 +13,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.yanlab.app.presentation.study.paper.PaperScreen
-import com.yanlab.app.presentation.study.learning.LearningScreen
-import com.yanlab.app.presentation.study.exam.ExamScreen
 
 /**
  * 学习板块根页面 - 新版本
@@ -40,46 +33,48 @@ import com.yanlab.app.presentation.study.exam.ExamScreen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudyScreen(
-    viewModel: StudyViewModel = hiltViewModel()
+    viewModel: StudyViewModel = hiltViewModel(),
+    onModuleSelected: (StudyModule) -> Unit = {},
+    onContinueLearning: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    
-    // 当前选中的模块（null 表示显示概览页）
-    var selectedModule by remember { mutableStateOf<StudyModule?>(null) }
-    
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val uiState by viewModel.uiState.collectAsState()
+
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { padding ->
-        AnimatedContent(
-            targetState = selectedModule,
-            transitionSpec = {
-                if (targetState == null) {
-                    // 返回概览页
-                    slideInHorizontally { width -> -width } + fadeIn() togetherWith
-                            slideOutHorizontally { width -> width } + fadeOut()
-                } else {
-                    // 进入详情页
-                    slideInHorizontally { width -> width } + fadeIn() togetherWith
-                            slideOutHorizontally { width -> -width } + fadeOut()
-                }
-            },
-            label = "study_navigation"
-        ) { module ->
-            if (module == null) {
-                // 显示概览页
-                StudyOverviewScreen(
-                    onModuleClick = { selectedModule = it },
-                    modifier = Modifier.padding(padding)
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("\uD83C\uDF38 ")
+                        Text(
+                            text = "学习时光",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
-            } else {
-                // 显示详情页
-                when (module) {
-                    StudyModule.PAPER -> PaperScreen(onBack = { selectedModule = null })
-                    StudyModule.LEARNING -> LearningScreen(onBack = { selectedModule = null })
-                    StudyModule.EXAM -> ExamScreen(onBack = { selectedModule = null })
-                }
-            }
-        }
+            )
+        },
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground
+    ) { padding ->
+        StudyOverviewScreen(
+            uiState = uiState,
+            onModuleClick = onModuleSelected,
+            onContinueLearning = onContinueLearning,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        )
     }
 }
 
@@ -124,74 +119,75 @@ enum class StudyModule(
 /**
  * 学习板块概览页面
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StudyOverviewScreen(
+    uiState: StudyUiState,
     onModuleClick: (StudyModule) -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: StudyViewModel = hiltViewModel()
+    onContinueLearning: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("🌸 学习时光") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            )
-        },
+    LazyColumn(
         modifier = modifier
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // 今日学习进度卡片
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        if (uiState.isLoading) {
             item {
-                StudyProgressCard(
-                    totalTasks = 5,
-                    completedTasks = 3,
-                    totalMinutes = 120,
-                    completedMinutes = 65
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
                 )
-            }
-            
-            // 模块入口卡片
-            item {
-                Text(
-                    text = "📚 学习板块",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-            }
-            
-            StudyModule.values().forEach { module ->
-                item {
-                    ModuleEntryCard(
-                        module = module,
-                        onClick = { onModuleClick(module) }
-                    )
-                }
             }
         }
+
+        uiState.error?.let { errorMessage ->
+            item {
+                AssistChip(
+                    onClick = { },
+                    label = { Text(text = errorMessage) }
+                )
+            }
+        }
+
+        item {
+            StudyProgressCard(
+                totalTasks = uiState.todayTotalPlans,
+                completedTasks = uiState.todayCompletedPlans,
+                totalMinutes = uiState.todayTargetMinutes,
+                completedMinutes = uiState.todayFocusedMinutes,
+                onContinueLearning = onContinueLearning
+            )
+        }
+
+        item {
+            Text(
+                text = "📚 学习板块",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+
+        items(StudyModule.values().toList()) { module ->
+            ModuleEntryCard(
+                module = module,
+                onClick = { onModuleClick(module) }
+            )
+        }
+
     }
 }
 
-/**
- * 今日学习进度卡片
- */
 @Composable
 private fun StudyProgressCard(
     totalTasks: Int,
     completedTasks: Int,
     totalMinutes: Int,
-    completedMinutes: Int
+    completedMinutes: Int,
+    onContinueLearning: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -216,28 +212,35 @@ private fun StudyProgressCard(
             
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 // 任务完成度
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 16.dp)
+                ) {
                     val progress = if (totalTasks > 0) completedTasks.toFloat() / totalTasks else 0f
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(80.dp)
-                    ) {
-                        CircularProgressIndicator(
-                            progress = progress,
-                            modifier = Modifier.fillMaxSize(),
-                            strokeWidth = 8.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "${(progress * 100).toInt()}%",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "${(progress * 100).toInt()}",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "%",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    LinearProgressIndicator(
+                        progress = progress,
+                        modifier = Modifier.width(100.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "已完成任务: $completedTasks/$totalTasks",
                         style = MaterialTheme.typography.bodySmall,
@@ -249,7 +252,9 @@ private fun StudyProgressCard(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 16.dp)
                 ) {
                     Text(
                         text = "$completedMinutes",
@@ -281,7 +286,7 @@ private fun StudyProgressCard(
             
             // 继续学习按钮
             Button(
-                onClick = { /* TODO: 跳转到上次学习位置 */ },
+                onClick = onContinueLearning,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {

@@ -1,74 +1,56 @@
-package com.yanlab.app.presentation.study.paper
+﻿package com.yanlab.app.presentation.study.paper
 
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * PaperScreen UI 测试
- * 
- * 测试要点：
- * - 资源导航菜单展示
- * - 资源详情页面展示
- * - 复制链接功能
- */
 @RunWith(AndroidJUnit4::class)
 class PaperScreenTest {
-    
+
     @get:Rule
     val composeTestRule = createComposeRule()
-    
+
     @Test
-    fun paperScreen_显示顶部栏和菜单按钮() {
-        composeTestRule.setContent {
-            PaperScreen(onBack = {})
-        }
-        
-        // 验证顶部标题
+    fun paperScreen_默认显示国际期刊体系结构() {
+        composeTestRule.setContent { PaperScreen(onBack = {}) }
+
         composeTestRule.onNodeWithText("论文我超爱").assertExists()
-        
-        // 验证返回按钮
         composeTestRule.onNodeWithContentDescription("返回").assertExists()
-        
-        // 验证菜单按钮
-        composeTestRule.onNodeWithContentDescription("资源导航").assertExists()
+        composeTestRule.onNodeWithText("国际期刊").assertExists()
+        composeTestRule.onNodeWithText("中文期刊").assertExists()
+        composeTestRule.onNodeWithText("计算机体系结构 / 并行与分布计算 / 存储系统").assertExists()
+        composeTestRule.onNodeWithText("TOCS").assertExists()
     }
-    
+
     @Test
-    fun paperScreen_点击菜单按钮显示资源列表() {
-        composeTestRule.setContent {
-            PaperScreen(onBack = {})
-        }
-        
-        // 点击菜单按钮
-        composeTestRule.onNodeWithContentDescription("资源导航").performClick()
-        
-        // 验证资源导航标题出现
-        composeTestRule.onNodeWithText("📚 资源导航").assertExists()
+    fun paperScreen_切换到中文目录后显示默认大数据挖掘() {
+        composeTestRule.setContent { PaperScreen(onBack = {}) }
+
+        composeTestRule.onNodeWithText("中文期刊").performClick()
+        composeTestRule.onNodeWithText("大数据挖掘与分析 Big Data Mining and Analytics").assertExists()
+        composeTestRule.onNodeWithText("Big Data Mining and Analytics").assertExists()
     }
-    
+
     @Test
-    fun paperScreen_显示默认资源详情() {
-        composeTestRule.setContent {
-            PaperScreen(onBack = {})
-        }
-        
-        // 应该显示资源详情页面的提示文字
-        composeTestRule.onNodeWithText("为了您能更好更方便地使用服务，请您复制链接到浏览器中打开（害羞）")
-            .assertExists()
+    fun paperScreen_搜索后仍展示匹配期刊() {
+        composeTestRule.setContent { PaperScreen(onBack = {}) }
+
+        composeTestRule.onNodeWithText("搜索期刊简称、全称或出版社").performTextInput("TOCS")
+        composeTestRule.onNodeWithText("TOCS").assertExists()
     }
-    
+
     @Test
-    fun paperScreen_复制按钮存在() {
-        composeTestRule.setContent {
-            PaperScreen(onBack = {})
-        }
-        
-        // 验证复制链接按钮
+    fun paperScreen_默认展示操作按钮() {
+        composeTestRule.setContent { PaperScreen(onBack = {}) }
+
         composeTestRule.onNodeWithText("复制链接").assertExists()
+        composeTestRule.onNodeWithText("浏览器打开").assertExists()
     }
 }
-

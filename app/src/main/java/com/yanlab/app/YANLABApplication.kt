@@ -3,6 +3,7 @@ package com.yanlab.app
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.yanlab.app.worker.MissedPlanScheduler
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 import javax.inject.Inject
@@ -18,6 +19,9 @@ class YANLABApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+    
+    @Inject
+    lateinit var missedPlanScheduler: MissedPlanScheduler
 
     override fun onCreate() {
         super.onCreate()
@@ -28,6 +32,10 @@ class YANLABApplication : Application(), Configuration.Provider {
         }
         
         Timber.d("YANLAB Application Created!")
+        
+        // 注册未完成计划自动标记任务
+        missedPlanScheduler.scheduleDaily()
+        Timber.i("MissedPlanScheduler registered successfully")
     }
 
     /**

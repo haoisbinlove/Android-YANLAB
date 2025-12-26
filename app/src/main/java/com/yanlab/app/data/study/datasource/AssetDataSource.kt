@@ -85,5 +85,44 @@ class AssetDataSource @Inject constructor(
             emptyList()
         }
     }
-}
 
+    /**
+     * 读取示例题目（用于演示“刷题”功能）
+     *
+     * @return Map<bankId, List<PracticeQuestionDto>>
+     */
+    fun loadPracticeQuestionsDemo(): Map<String, List<PracticeQuestionDto>> {
+        return try {
+            val jsonString = context.assets
+                .open("study/exam_questions_demo.json")
+                .bufferedReader()
+                .use { it.readText() }
+
+            val wrapper = json.decodeFromString<ExamQuestionsWrapper>(jsonString)
+            wrapper.banks.associate { it.bankId to it.questions }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyMap()
+        }
+    }
+
+    /**
+     * 读取“技术猛猛学”练习/试卷示例题（用于演示“刷题/答题”流程）
+     *
+     * @return Map<lessonId, List<PracticeQuestionDto>>
+     */
+    fun loadTechLearningQuestionsDemo(): Map<String, List<PracticeQuestionDto>> {
+        return try {
+            val jsonString = context.assets
+                .open("study/tech_learning_questions_demo.json")
+                .bufferedReader()
+                .use { it.readText() }
+
+            val wrapper = json.decodeFromString<ExamQuestionsWrapper>(jsonString)
+            wrapper.banks.associate { it.bankId to it.questions }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyMap()
+        }
+    }
+}

@@ -16,7 +16,9 @@ data class LearningItem(
     val isFavorite: Boolean,
     val coverUrl: String = "",
     val totalDuration: Int = 0,  // 秒
-    val chapterCount: Int = 0
+    val chapterCount: Int = 0,
+    // 资源清单（assets 内文件路径或远程 URL），用于播放真实课程
+    val resourceManifest: String? = null
 )
 
 /**

@@ -25,4 +25,12 @@ interface FocusSessionDao {
     // 更新一个已存在的专注时段记录
     @Update
     suspend fun updateSession(session: FocusSessionEntity)
+    
+    // 根据ID查询单个专注记录
+    @Query("SELECT * FROM focus_sessions WHERE id = :sessionId LIMIT 1")
+    suspend fun getSessionById(sessionId: String): FocusSessionEntity?
+    
+    // 根据计划ID查询相关的专注记录
+    @Query("SELECT * FROM focus_sessions WHERE planId = :planId ORDER BY startTime DESC")
+    fun getSessionsByPlanId(planId: String): Flow<List<FocusSessionEntity>>
 }

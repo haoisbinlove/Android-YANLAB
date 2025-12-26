@@ -58,6 +58,13 @@ interface ExamRepository {
      * @return ExamStats? 统计数据，不存在时返回null
      */
     suspend fun getExamStats(bankId: String): ExamStats?
+
+    /**
+     * 记录一次刷题结果（用于更新题库进度与统计）
+     *
+     * 注意：不会修改题库总题数 totalQuestions。
+     */
+    suspend fun recordPracticeResult(bankId: String, isCorrect: Boolean)
     
     // ========== 打卡相关 ==========
     
@@ -91,4 +98,3 @@ interface ExamRepository {
      */
     suspend fun hasCheckedInToday(): Boolean
 }
-
